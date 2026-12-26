@@ -43,7 +43,7 @@ h1,h2,h3,p{margin:0}
 .login-top{padding:max(40px,env(safe-area-inset-top)) 24px 8px;max-width:520px;width:100%;margin:0 auto}
 .login-top h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,9vw,44px);line-height:1.08;letter-spacing:-.01em}
 .login-top p{margin-top:10px;font-size:18px;color:#BFD3D8}
-.login-card{background:var(--snow);color:var(--ink);padding:26px 24px max(28px,env(safe-area-inset-bottom))}
+.login-card{background:var(--snow);color:var(--ink);padding:26px 24px max(28px,var(--sab))}
 .login-card form{max-width:472px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .pw-wrap{position:relative}
 .pw-wrap input{padding-right:74px}
@@ -70,7 +70,7 @@ input[type=date].in::-webkit-date-and-time-value{text-align:left}
 @media (max-width:349px){.two{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- app frame ---------- */
-#app{min-height:100%;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom))}
+#app{min-height:100%;padding-bottom:calc(var(--nav-h) + var(--sab))}
 .bar{position:sticky;top:0;z-index:30;background:var(--deodar);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px 16px}
 .bar h1{font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.15;flex:1;min-width:0}
 .bar h1 span{display:block;font-family:var(--sans);font-weight:400;font-size:12.5px;color:#BFD3D8;margin-top:1px}
@@ -80,14 +80,14 @@ input[type=date].in::-webkit-date-and-time-value{text-align:left}
 .busy .spin{animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + var(--sab));padding-bottom:var(--sab);background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
 .tabs button{position:relative;border:0;background:transparent;display:grid;place-items:center;align-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute)}
 .tabs svg{width:23px;height:23px}
 .tabs button[aria-selected="true"]{color:var(--deodar)}
 .tabs button[aria-selected="true"] svg{stroke-width:2.4}
 .tabs button[aria-selected="true"]::after{content:"";width:22px;height:3px;border-radius:2px;background:var(--brass)}
 
-.fab{position:fixed;right:16px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);z-index:35;height:54px;padding:0 20px 0 16px;border:0;border-radius:27px;background:var(--brass);color:#2B1F04;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(19,52,59,.28)}
+.fab{position:fixed;right:16px;bottom:calc(var(--nav-h) + var(--sab) + 14px);z-index:35;height:54px;padding:0 20px 0 16px;border:0;border-radius:27px;background:var(--brass);color:#2B1F04;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(19,52,59,.28)}
 .fab svg{width:20px;height:20px}
 
 main{padding:14px 14px 90px}
@@ -165,7 +165,7 @@ button.row:active{background:var(--glacier)}
 
 /* ---------- bottom sheet ---------- */
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(15,36,41,.52);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:560px;max-height:92%;overflow-y:auto;background:var(--snow);border-radius:20px 20px 0 0;padding:8px 18px max(20px,env(safe-area-inset-bottom));animation:rise .2s ease-out}
+.sheet{width:100%;max-width:560px;max-height:92%;overflow-y:auto;background:var(--snow);border-radius:20px 20px 0 0;padding:8px 18px max(20px,var(--sab));animation:rise .2s ease-out}
 @keyframes rise{from{transform:translateY(28px)}}
 .sheet-head{position:sticky;top:-8px;z-index:2;background:var(--snow);display:flex;align-items:center;gap:10px;padding:12px 0 10px;margin-bottom:6px}
 .sheet-head h2{font-family:var(--serif);font-size:22px;font-weight:600;flex:1;min-width:0;line-height:1.2}
@@ -186,7 +186,7 @@ dl.facts dd.plain{font-weight:400}
 .reveal{height:36px;padding:0 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--snow);font-weight:600;font-size:14px}
 .call{margin-left:10px;font-weight:700;color:var(--deodar-2)}
 
-#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 80px);transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-weight:600;font-size:15px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--sab) + 80px);transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-weight:600;font-size:15px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
 #toast.bad{background:var(--booked)}
 
 /* ---------- front page choices ---------- */
@@ -735,7 +735,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .pick-room .row.off{opacity:.55}
 .pick-room .row .mini{height:36px}
 /* undo: the last few changes, for 3 minutes */
-.undo-btn{position:fixed;left:16px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);z-index:35;height:44px;padding:0 16px 0 12px;border:0;border-radius:22px;background:var(--toast-bg);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px;box-shadow:0 8px 20px -6px rgba(26,31,54,.55);animation:toast .3s var(--ease)}
+.undo-btn{position:fixed;left:16px;bottom:calc(var(--nav-h) + var(--sab) + 18px);z-index:35;height:44px;padding:0 16px 0 12px;border:0;border-radius:22px;background:var(--toast-bg);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px;box-shadow:0 8px 20px -6px rgba(26,31,54,.55);animation:toast .3s var(--ease)}
 .undo-btn svg{width:19px;height:19px}
 .undo-btn b{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#FF9F43;color:#3A1D00;font-size:12px;line-height:20px;text-align:center}
 .undo-btn b:empty{display:none}
@@ -765,11 +765,11 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .held-item b{font-size:14px;display:flex;align-items:center}
 .held-item small{font-size:12px;opacity:.9}
 .held-item.lifted{opacity:.35}
-.park-zone{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);z-index:89;display:flex;align-items:center;justify-content:center;gap:10px;height:64px;border-radius:18px;background:rgba(255,241,222,.96);box-shadow:inset 0 0 0 2px #F08A24,0 10px 24px -8px rgba(26,31,54,.4);color:#7A4300;font-size:14px;animation:toast .2s var(--ease)}
+.park-zone{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + var(--sab) + 10px);z-index:89;display:flex;align-items:center;justify-content:center;gap:10px;height:64px;border-radius:18px;background:rgba(255,241,222,.96);box-shadow:inset 0 0 0 2px #F08A24,0 10px 24px -8px rgba(26,31,54,.4);color:#7A4300;font-size:14px;animation:toast .2s var(--ease)}
 .park-zone b{font-size:16px}
 .park-zone.hot{background:#F08A24;color:#fff;box-shadow:0 10px 24px -8px rgba(240,138,36,.8)}
 @media (min-width:900px){.park-zone{left:24px;right:96px;bottom:24px}}
-/* less on screen: no legend, no hint, no greeting; Export sits under the chart */
+/* less on screen: no legend, no hint; Export sits under the chart */
 .chart-foot{display:flex;justify-content:flex-end;margin:6px 2px 0}
 .chart-foot .export-btn{margin-left:0}
 .month-bar{margin-bottom:6px}
@@ -777,21 +777,12 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
    In a browser tab Chrome reports a top inset anyway, which left a blank band above the title. */
 #app > .bar,#request > .bar{padding-top:10px}
 @media (display-mode: standalone){#app > .bar,#request > .bar{padding-top:calc(10px + env(safe-area-inset-top))}}
-#app > .bar h1{font-size:20px}
-/* phones: slimmer rows so all ten rooms fit on one screen */
-@media (max-width:899px){
-  :root{--rh:40px;--gap:4px}
-  main{padding-top:10px}
-  .chart thead th{height:40px}
-  .chart thead th b{font-size:15px}
-  .chart tfoot td{height:24px}
-  .step,.pill{height:40px}
-  .step{width:40px}
-  .month-bar h2{font-size:20px}
-  .chart-scroll{padding-top:4px;padding-bottom:6px}
-  .chart th.room .fob{padding-top:3px;padding-bottom:3px}
 }
 .step:disabled{opacity:.35;cursor:default}
+/* space for the iPhone home bar at the bottom. Safari reports it correctly; Chrome and other iPhone browsers
+   report it too although their own toolbar already sits there, which left a blank strip under the tabs. */
+:root{--sab:env(safe-area-inset-bottom)}
+html.no-sab{--sab:0px}
 </style>
 </head>
 <body>
@@ -952,7 +943,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 <!-- ============ App ============ -->
 <div id="app" hidden>
   <header class="bar">
-    <h1>Avalanche Officers' Mess</h1>
+    <h1>Avalanche Officers' Mess<span id="bar-sub">Booking Portal</span></h1>
     <button class="icon-btn" id="refresh" aria-label="Refresh" title="Refresh">
       <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
     </button>
@@ -1000,6 +991,12 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" hidden></div>
 
+<script>
+  (function () {      // Chrome, Firefox, Edge and other iPhone browsers that are not Safari, in a normal tab
+    var ua = navigator.userAgent, standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if (/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua) && !standalone) document.documentElement.classList.add('no-sab');
+  })();
+</script>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -1185,6 +1182,12 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     if (S.view === 'today') renderToday(fresh);
     if (S.view === 'req') renderReq();
     updateBadge();
+    if (S.loadedAt) {
+      var hr = new Date().getHours(), td = today();
+      $('bar-sub').textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + '. ' +
+        (function () { var o = S.rooms.map(function (r) { return occupant(r, td); }).filter(Boolean), n = o.filter(isIn).length;
+          return n + (n === 1 ? ' room' : ' rooms') + ' in use' + (o.length > n ? ', ' + (o.length - n) + ' due' : ''); })();
+    }
   }
 
   /* ---------- chart ---------- */
