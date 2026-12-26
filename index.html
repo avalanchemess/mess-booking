@@ -751,6 +751,24 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .legend i.lg-tick{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5.5' fill='white'/%3E%3Cpath d='M5.6 8.2l1.6 1.6 3.2-3.4' fill='none' stroke='%230F9F6E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,var(--bk-bg)}
 .key .tick-in{width:12px;height:12px;margin:0 1px 0 0}
 .key.in::before{display:none}
+.desk{gap:10px;padding:12px}
+.desk-time{align-items:center}
+.desk-time .link{margin-left:auto;font-size:14px;padding:4px 2px}
+.desk .btn{min-height:46px;padding:0 10px;font-size:15px;white-space:nowrap}
+/* guests on hold */
+.held{margin:0 0 12px;padding:12px 14px;border-radius:var(--r-l);background:#FFF1DE;box-shadow:var(--card-shadow)}
+.held p{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px;color:#7A4300}
+.held p b{font-size:15px}
+.held p span{font-size:13px}
+.held-list{display:flex;flex-wrap:wrap;gap:8px}
+.held-item{display:grid;text-align:left;gap:1px;padding:8px 12px;border:0;border-radius:12px;background:var(--bk-bg);color:#fff;box-shadow:var(--bk-shadow);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.held-item b{font-size:14px;display:flex;align-items:center}
+.held-item small{font-size:12px;opacity:.9}
+.held-item.lifted{opacity:.35}
+.park-zone{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);z-index:89;display:flex;align-items:center;justify-content:center;gap:10px;height:64px;border-radius:18px;background:rgba(255,241,222,.96);box-shadow:inset 0 0 0 2px #F08A24,0 10px 24px -8px rgba(26,31,54,.4);color:#7A4300;font-size:14px;animation:toast .2s var(--ease)}
+.park-zone b{font-size:16px}
+.park-zone.hot{background:#F08A24;color:#fff;box-shadow:0 10px 24px -8px rgba(240,138,36,.8)}
+@media (min-width:900px){.park-zone{left:24px;right:96px;bottom:24px}}
 </style>
 </head>
 <body>
@@ -812,7 +830,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
         <button class="btn" id="login-btn" type="submit">Sign in</button>
       </form>
       <div class="notice" id="old-script" hidden></div>
-      <p class="ver" id="ver">Website version 14</p>
+      <p class="ver" id="ver">Website version 15</p>
     </div>
   </div>
 </div>
@@ -935,8 +953,9 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
         <button class="step" id="next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       <div class="legend"><span><i style="background:var(--vacant)"></i>Vacant</span><span><i style="background:var(--booked)"></i>Booked</span><span><i class="lg-tick"></i>Checked in</span><span><i style="background:var(--brass)"></i>Today</span><button class="export-btn" id="export" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>Export PDF</button></div>
+      <div class="held" id="held" hidden></div>
       <div class="chart-scroll" id="chart-scroll"></div>
-      <p class="hint">Tap a green square to book that room from that day. Tap a bar to see the guest and check in or out. Hold a bar and drag it up or down to move the guest to another room or swap two guests. Undo, bottom left, works for 3 minutes.</p>
+      <p class="hint">Tap a green square to book that room from that day. Tap a bar to see the guest and check in or out. Hold a bar and drag it up or down to move the guest to another room or swap two guests. To rearrange, drop a guest on Hold at the bottom, move the others, then drag the guest back. Undo, bottom left, works for 3 minutes.</p>
     </section>
 
     <section id="v-today" class="narrow" hidden></section>
@@ -964,7 +983,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 (function () {
   'use strict';
 
-  var WEBSITE_VERSION = 14, NEEDS_SCRIPT = 10;          // shown on the front page so it is easy to see what is live
+  var WEBSITE_VERSION = 15, NEEDS_SCRIPT = 11;          // shown on the front page so it is easy to see what is live
   var API = (window.BOOKING_API_URL || '').trim();
   var CONNECTED = /^https:\/\/|^\/|^http:\/\/localhost/.test(API);
   var KEY = 'aom-booking-token';
@@ -1209,7 +1228,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     box.classList.toggle('fresh', !!jumpToToday);
     renderChart.known = {}; S.bookings.forEach(function (b) { renderChart.known[b.id] = 1; });
     var mark = box.querySelector('thead .is-today');
-    placeBand();
+    placeBand(); renderHeld();
     if (jumpToToday) {
       box.scrollLeft = mark ? Math.max(0, mark.offsetLeft - box.querySelector('th.corner').offsetWidth - 54) : 0;
     } else box.scrollLeft = was;
@@ -1339,26 +1358,24 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     });
   }
   /* the front-desk block at the top of a booking card */
-  function deskBlock(b) {
+  function deskBlock(b) {                      // only the times, the buttons and an undo link
     var s = stateOf(b), t = today();
     if (s === 'past') return '';
-    var times = '<div class="desk-time">' + (b.checkedIn ? '<span class="t-in">In ' + stamp(b.checkedIn) + '</span>' : '') + (b.checkedOut ? '<span>Out ' + stamp(b.checkedOut) + '</span>' : '') + '</div>';
     if (s === 'exp' || s === 'arr' || s === 'late') {
-      var early = t < b.checkIn, clash = early ? clashes(b.room, t, b.checkIn, b.id)[0] : null;
-      return '<div class="desk"><p>' + (s === 'late' ? 'Not arrived yet<span>Was due on ' + long(b.checkIn) + '.</span>' : early ? 'Expected on ' + short(b.checkIn) + '<span>If the guest has come early, check in now and the stay will start today.</span>' : 'Arriving today') + '</p>' +
-        (clash ? '<small>' + esc(b.room) + ' is taken by ' + esc(clash.name) + ' until ' + short(clash.checkOut) + '. Move one of them to another room first.</small>'
-          : '<button class="btn go-in" data-desk="in">' + (early ? 'Arrived early: check in today' : 'Guest has arrived: check in') + '</button>') + '</div>';
+      var early = t < b.checkIn;
+      if (early && clashes(b.room, t, b.checkIn, b.id).length) return '';
+      return '<div class="desk"><button class="btn go-in" data-desk="in">' + (early ? 'Arrived early: check in today' : 'Check in') + '</button></div>';
     }
-    if (s === 'out') return '<div class="desk"><p>Checked out</p>' + times + '<button class="link" data-desk="undo-out">Undo check-out</button></div>';
-    var from = t > b.checkOut ? t : b.checkOut, extra = clashes(b.room, from, addDays(from, 1), b.id)[0];
-    var ext = extra ? '' : '<button class="btn ghost" data-desk="extend">Extend by a night</button>';
-    if (s === 'in') return '<div class="desk"><p>In the room<span>Due to leave on ' + long(b.checkOut) + '.</span></p>' + times +
-      '<div class="actions' + (extra ? ' single' : '') + '">' + ext + '<button class="btn ghost" data-desk="out">Check out early</button></div>' +
-      '<small>Checking out early ends the booking today, so the room shows free from tonight.</small><button class="link" data-desk="undo-in">Undo check-in</button></div>';
-    return '<div class="desk"><p>' + (s === 'due' ? 'Overdue to leave<span>Was due out on ' + long(b.checkOut) + '. Check out, or extend if the guest is staying on.</span>' : 'Leaving today') + '</p>' + times +
-      '<div class="actions' + (extra ? ' single' : '') + '">' + ext + '<button class="btn go-out" data-desk="out">Check out</button></div>' +
-      '<button class="link" data-desk="undo-in">Undo check-in</button></div>';
+    var top = '<div class="desk-time">' + (b.checkedIn ? '<span class="t-in">In ' + stamp(b.checkedIn) + '</span>' : '') +
+      (b.checkedOut ? '<span>Out ' + stamp(b.checkedOut) + '</span>' : '') +
+      '<button class="link" data-desk="' + (s === 'out' ? 'undo-out' : 'undo-in') + '">Undo</button></div>';
+    if (s === 'out') return '<div class="desk">' + top + '</div>';
+    var from = t > b.checkOut ? t : b.checkOut, canExtend = !clashes(b.room, from, addDays(from, 1), b.id).length;
+    return '<div class="desk">' + top + '<div class="actions' + (canExtend ? '' : ' single') + '">' +
+      (canExtend ? '<button class="btn ghost" data-desk="extend">Extend a night</button>' : '') +
+      (s === 'in' ? '<button class="btn ghost" data-desk="out">Check out early</button>' : '<button class="btn go-out" data-desk="out">Check out</button>') + '</div></div>';
   }
+
 
   /* ---------- bottom sheet ---------- */
   var lastFocus = null;
@@ -1618,19 +1635,42 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 
 
   /* ---------- move a guest to another room, or swap two guests ---------- */
+  var HOLD = 'Holding';                         // guests parked without a room while rooms are rearranged
   function planMove(a, room) {
     if (room === a.room) return { kind: 'same' };
-    var ta = typeOf(a.room), tr = typeOf(room);
-    var warn = '';
+    if (room === HOLD) return { kind: 'park', room: HOLD, warn: '' };
     var inWay = clashes(room, a.checkIn, a.checkOut, a.id);
-    if (!inWay.length) return { kind: 'move', room: room, warn: warn };
+    if (!inWay.length) return { kind: 'move', room: room, warn: '' };
     if (inWay.length > 1) return { kind: 'no', why: inWay.length + ' bookings are in the way' };
     var b = inWay[0];
     if (!movable(b)) return { kind: 'no', why: esc(b.name) + (b.checkOut > today() ? ' has already left' : '\'s stay is over') };
-    var back = clashes(a.room, b.checkIn, b.checkOut, a.id).filter(function (x) { return x.id !== b.id; })[0];
-    if (back) return { kind: 'no', why: esc(b.name) + ' would not fit in ' + esc(a.room) + ': ' + esc(back.name) + ' is there ' + short(back.checkIn) + ' to ' + short(back.checkOut) };
-    return { kind: 'swap', room: room, other: b, warn: warn };
+    if (a.room !== HOLD) {
+      var back = clashes(a.room, b.checkIn, b.checkOut, a.id).filter(function (x) { return x.id !== b.id; })[0];
+      if (back) return { kind: 'no', why: esc(b.name) + ' would not fit in ' + esc(a.room) + ': ' + esc(back.name) + ' is there ' + short(back.checkIn) + ' to ' + short(back.checkOut) };
+    }
+    return { kind: 'swap', room: room, other: b, warn: '' };
   }
+  /* park a guest on Hold: no confirmation, Undo covers it */
+  function park(a) {
+    var before = snap([a.id]);
+    api('move', { bookingId: a.id, room: HOLD, swapWith: '' }).then(function (res) {
+      if (res.ok) { remember('hold of ' + a.name, before); closeSheet(); render(); toast(a.name + ' is on hold. Drag back into a room.'); return; }
+      if (res.error !== 'auth') toast(res.message || 'Could not put on hold.', true);
+    });
+  }
+  /* the tray of guests on hold, above the chart */
+  function renderHeld() {
+    var list = S.bookings.filter(function (b) { return b.room === HOLD; }).sort(function (a, b) { return a.checkIn < b.checkIn ? -1 : 1; });
+    var el = $('held');
+    el.hidden = !list.length;
+    el.innerHTML = list.length ? '<p><b>On hold, no room yet</b><span>Hold a name and drag it into a room</span></p><div class="held-list">' + list.map(function (b) {
+      return '<button type="button" class="held-item" data-id="' + esc(b.id) + '" data-drag="1"><b>' + (isIn(b) ? TICK_IN : '') + esc(b.name) + '</b><small>' + stayDates(b.checkIn, b.checkOut) + '</small></button>';
+    }).join('') + '</div>' : '';
+  }
+  $('held').addEventListener('click', function (e) {
+    var it = e.target.closest('.held-item'); if (!it || Date.now() - DRAG.ended < 450) return;
+    var b = byId(it.dataset.id); if (b) openPickRoom(b);
+  });
   var ARROW = '<svg class="mv-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   function mvLine(b, from, to) {
     return '<div class="mv-line"><span class="fob">' + esc(from) + '</span>' + ARROW + '<span class="fob">' + esc(to) + '</span><span class="mid"><b>' + esc(b.name) + '</b><small>' +
@@ -1642,6 +1682,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     openSheet('<div class="sheet-head"><h2>' + (swap ? 'Swap these rooms?' : 'Move to ' + esc(p.room) + '?') + '</h2><button class="close" aria-label="Close">' + X + '</button></div>' +
       '<div class="mv">' + mvLine(a, a.room, p.room) + (swap ? mvLine(b, p.room, a.room) : '') + '</div>' +
       (p.warn ? '<p class="mv-note">Different kind of room: ' + esc(p.warn) + '</p>' : '') +
+      (swap && a.room === HOLD ? '<p class="mv-note">' + esc(b.name) + ' goes on hold until you give them a room.</p>' : '') +
       (inNow.length ? '<p class="mv-note">' + inNow.join(' and ') + (inNow.length > 1 ? ' are' : ' is') + ' already in the room. Make sure the luggage and keys actually change rooms.</p>' : '') +
       '<div class="actions"><button class="btn ghost" id="mv-no" type="button">Cancel</button><button class="btn" id="mv-yes" type="button">' + (swap ? 'Swap rooms' : 'Move') + '</button></div>');
     $('mv-no').addEventListener('click', closeSheet);
@@ -1650,9 +1691,9 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
       var before = snap(swap ? [a.id, b.id] : [a.id]);
       api('move', { bookingId: a.id, room: p.room, swapWith: swap ? b.id : '' }).then(function (res) {
         if (res.ok) {
-          remember(swap ? 'swap of ' + a.room + ' and ' + p.room : 'move of ' + a.name + ' to ' + p.room, before);
+          remember(swap ? 'swap of ' + (a.room === HOLD ? a.name : a.room) + ' and ' + p.room : 'move of ' + a.name + ' to ' + p.room, before);
           closeSheet(); render();
-          toast(swap ? a.room + ' and ' + p.room + ' swapped' : a.name + ' moved to ' + p.room);
+          toast(swap ? (a.room === HOLD ? a.name + ' is in ' + p.room + '. ' + b.name + ' is on hold' : a.room + ' and ' + p.room + ' swapped') : a.name + ' moved to ' + p.room);
           var told = [a].concat(swap ? [b] : []).map(function (x) { return byId(x.id); }).filter(function (x) { return x && x.email; });
           if (told.length) setTimeout(function () { openTell(told); }, CALM ? 0 : 220);
           return;
@@ -1681,7 +1722,8 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
   }
   /* the same thing without dragging: a list of rooms from the booking card */
   function openPickRoom(a) {
-    var rows = S.rooms.filter(function (r) { return r !== a.room; }).map(function (room) {
+    var rows = (a.room === HOLD ? '' : '<div class="row"><span class="fob">Hold</span><span class="mid"><b>Put on hold</b><small>Frees ' + esc(a.room) + ' while you rearrange</small></span><button class="mini" data-park="1">Hold</button></div>') +
+      S.rooms.filter(function (r) { return r !== a.room; }).map(function (room) {
       var p = planMove(a, room), ty = typeOf(room);
       var right = p.kind === 'move' ? '<button class="mini" data-room="' + esc(room) + '">Move</button>'
         : p.kind === 'swap' ? '<button class="mini" data-room="' + esc(room) + '">Swap</button>' : '';
@@ -1695,60 +1737,81 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     Array.prototype.forEach.call($('sheet').querySelectorAll('.mini[data-room]'), function (el) {
       el.addEventListener('click', function () { openMoveConfirm(a, planMove(a, el.dataset.room)); });
     });
+    var pk = $('sheet').querySelector('[data-park]');
+    if (pk) pk.addEventListener('click', function () { pk.disabled = true; park(a); });
   }
 
-  /* ---------- hold a bar on the chart and drag it to another room ---------- */
+  /* ---------- hold a bar (or a name on hold) and drag it to another room, or onto Hold ---------- */
   var DRAG = { on: false, ended: 0 };
   function dragReset() {
     clearTimeout(DRAG.timer);
     if (DRAG.on) {
       DRAG.cell.classList.remove('lifted'); document.body.classList.remove('dragging');
       DRAG.slots.forEach(function (s) { s.el.remove(); });
-      DRAG.ghost.remove(); DRAG.tip.remove();
+      DRAG.ghost.remove(); DRAG.tip.remove(); if (DRAG.park) DRAG.park.remove();
       DRAG.ended = Date.now();
     }
     DRAG = { on: false, ended: DRAG.ended };
   }
   function holdStart(target, x, y) {
-    var cell = target.closest && target.closest('td.bk[data-drag]');
+    var cell = target.closest && target.closest('td.bk[data-drag], .held-item[data-drag]');
     if (!cell || DRAG.cell || !$('scrim').hidden) return;
     var a = byId(cell.dataset.id); if (!a) return;
     DRAG = { on: false, ended: DRAG.ended, a: a, cell: cell, x0: x, y0: y, x: x, y: y };
     DRAG.timer = setTimeout(lift, 430);
   }
+  /* where the stay's nights sit in the month on screen, as left and width inside the chart */
+  function stayColumns(a, wrap) {
+    var heads = wrap.querySelectorAll('thead th:not(.corner)'), first = null, last = null;
+    Array.prototype.forEach.call(heads, function (th, i) {
+      var ds = ymd(S.y, S.m, i + 1);
+      if (ds >= a.checkIn && ds < a.checkOut) { if (!first) first = th; last = th; }
+    });
+    if (!first) { first = heads[0]; last = heads[heads.length - 1]; }       // the stay is in another month: the whole row
+    return { left: first.offsetLeft, width: last.offsetLeft + last.offsetWidth - first.offsetLeft };
+  }
   function lift() {
-    var a = DRAG.a, cell = DRAG.cell, wrap = cell.closest('.chart-wrap');
+    var a = DRAG.a, cell = DRAG.cell, wrap = $('chart-scroll').querySelector('.chart-wrap');
     if (!wrap) { dragReset(); return; }
     DRAG.on = true;
     try { navigator.vibrate && navigator.vibrate(18); } catch (e) {}
     cell.classList.add('lifted'); document.body.classList.add('dragging');
-    var wr = wrap.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+    var wr = wrap.getBoundingClientRect(), col = stayColumns(a, wrap);
     DRAG.slots = Array.prototype.map.call(wrap.querySelectorAll('tbody tr[data-r]'), function (tr) {
       var room = tr.dataset.r, p = planMove(a, room), rr = tr.querySelector('th.room').getBoundingClientRect(), el = document.createElement('i');
-      el.className = 'slot ' + (p.kind === 'same' ? 'same' : p.kind === 'no' ? 'no' : 'ok' + (p.warn ? ' warn' : ''));
-      el.style.cssText = 'left:' + (cr.left - wr.left) + 'px;width:' + cr.width + 'px;top:' + (rr.top - wr.top) + 'px;height:' + rr.height + 'px';
+      el.className = 'slot ' + (p.kind === 'same' ? 'same' : p.kind === 'no' ? 'no' : 'ok');
+      el.style.cssText = 'left:' + col.left + 'px;width:' + col.width + 'px;top:' + (rr.top - wr.top) + 'px;height:' + rr.height + 'px';
       el.textContent = p.kind === 'move' ? 'Move here' : p.kind === 'swap' ? 'Swap with ' + p.other.name : '';
       wrap.appendChild(el);
       return { room: room, plan: p, el: el };
     });
+    if (a.room !== HOLD) {                        // the Hold strip at the bottom of the screen
+      DRAG.park = document.createElement('div'); DRAG.park.className = 'park-zone';
+      DRAG.park.innerHTML = '<b>Hold here</b><span>frees ' + esc(a.room) + ' while you rearrange</span>';
+      document.body.appendChild(DRAG.park);
+    }
     DRAG.ghost = document.createElement('div'); DRAG.ghost.className = 'drag-ghost';
-    DRAG.ghost.innerHTML = '<span class="fob">' + esc(a.room) + '</span><span>' + esc(a.name) + '</span>';
+    DRAG.ghost.innerHTML = '<span class="fob">' + esc(a.room === HOLD ? 'Hold' : a.room) + '</span><span>' + esc(a.name) + '</span>';
     DRAG.tip = document.createElement('div'); DRAG.tip.className = 'drag-tip';
     document.body.appendChild(DRAG.ghost); document.body.appendChild(DRAG.tip);
     dragTo(DRAG.x, DRAG.y);
   }
   function dragTo(x, y) {
     DRAG.ghost.style.transform = 'translate(' + Math.max(8, Math.min(innerWidth - 248, x - 40)) + 'px,' + (y - 64) + 'px)';
-    var el = document.elementFromPoint(x, y), tr = el && el.closest && el.closest('tbody tr[data-r]'), hit = null;
+    var el = document.elementFromPoint(x, y), onPark = !!(DRAG.park && el && el.closest && el.closest('.park-zone'));
+    var tr = !onPark && el && el.closest && el.closest('tbody tr[data-r]'), hit = null;
     DRAG.slots.forEach(function (s) { var on = !!tr && s.room === tr.dataset.r; s.el.classList.toggle('hot', on); if (on) hit = s; });
+    if (DRAG.park) DRAG.park.classList.toggle('hot', onPark);
+    if (onPark) hit = { room: HOLD, plan: { kind: 'park' } };
     DRAG.hit = hit;
     var p = hit && hit.plan, tip;
-    if (!p || p.kind === 'same') tip = 'Drag up or down to another room';
+    if (!p || p.kind === 'same') tip = DRAG.a.room === HOLD ? 'Drag into a room' : 'Drag to another room, or down to Hold';
+    else if (p.kind === 'park') tip = 'Put ' + DRAG.a.name + ' on hold';
     else if (p.kind === 'no') tip = hit.room + ': ' + p.why.replace(/&amp;/g, '&').replace(/&#39;/g, "'");
-    else tip = (p.kind === 'move' ? 'Move to ' + hit.room : 'Swap with ' + p.other.name + ' in ' + hit.room) + (p.warn ? ' (different kind of room)' : '');
+    else tip = p.kind === 'move' ? 'Move to ' + hit.room : 'Swap with ' + p.other.name + ' in ' + hit.room;
     DRAG.tip.textContent = tip;
     DRAG.ghost.classList.toggle('no', !!p && p.kind === 'no');
-    if (y < 70) scrollBy(0, -10); else if (y > innerHeight - 90) scrollBy(0, 10);
+    if (y < 70) scrollBy(0, -10); else if (y > innerHeight - 150 && !onPark) scrollBy(0, 10);
   }
   function holdMove(e, x, y) {
     if (!DRAG.cell) return;
@@ -1762,11 +1825,12 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     var a = DRAG.a, hit = DRAG.on && DRAG.hit;
     dragReset();
     if (!hit || hit.plan.kind === 'same') return;
+    if (hit.plan.kind === 'park') { park(a); return; }
     if (hit.plan.kind === 'no') { toast(hit.room + ': ' + hit.plan.why.replace(/&amp;/g, '&').replace(/&#39;/g, "'"), true); return; }
     openMoveConfirm(a, hit.plan);
   }
   (function () {
-    var box = $('chart-scroll');
+    var box = $('v-chart');
     box.addEventListener('touchstart', function (e) { if (e.touches.length === 1) holdStart(e.target, e.touches[0].clientX, e.touches[0].clientY); else dragReset(); }, { passive: true });
     box.addEventListener('touchmove', function (e) { holdMove(e, e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
     box.addEventListener('touchend', function (e) { if (DRAG.on) e.preventDefault(); holdEnd(); });
@@ -1774,8 +1838,8 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     box.addEventListener('mousedown', function (e) { if (e.button === 0) holdStart(e.target, e.clientX, e.clientY); });
     document.addEventListener('mousemove', function (e) { if (DRAG.cell) holdMove(e, e.clientX, e.clientY); });
     document.addEventListener('mouseup', function () { if (DRAG.cell) holdEnd(); });
-    box.addEventListener('contextmenu', function (e) { if (e.target.closest('td.bk')) e.preventDefault(); });
-    box.addEventListener('scroll', function () { if (DRAG.cell && !DRAG.on) dragReset(); }, { passive: true });
+    box.addEventListener('contextmenu', function (e) { if (e.target.closest('td.bk, .held-item')) e.preventDefault(); });
+    $('chart-scroll').addEventListener('scroll', function () { if (DRAG.cell && !DRAG.on) dragReset(); }, { passive: true });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && DRAG.on) dragReset(); });
   })();
 
