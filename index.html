@@ -769,6 +769,29 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .park-zone b{font-size:16px}
 .park-zone.hot{background:#F08A24;color:#fff;box-shadow:0 10px 24px -8px rgba(240,138,36,.8)}
 @media (min-width:900px){.park-zone{left:24px;right:96px;bottom:24px}}
+/* less on screen: no legend, no hint, no greeting; Export sits under the chart */
+.chart-foot{display:flex;justify-content:flex-end;margin:6px 2px 0}
+.chart-foot .export-btn{margin-left:0}
+.month-bar{margin-bottom:6px}
+/* the header needs room for the notch only when the portal runs as a home-screen app.
+   In a browser tab Chrome reports a top inset anyway, which left a blank band above the title. */
+#app > .bar,#request > .bar{padding-top:10px}
+@media (display-mode: standalone){#app > .bar,#request > .bar{padding-top:calc(10px + env(safe-area-inset-top))}}
+#app > .bar h1{font-size:20px}
+/* phones: slimmer rows so all ten rooms fit on one screen */
+@media (max-width:899px){
+  :root{--rh:40px;--gap:4px}
+  main{padding-top:10px}
+  .chart thead th{height:40px}
+  .chart thead th b{font-size:15px}
+  .chart tfoot td{height:24px}
+  .step,.pill{height:40px}
+  .step{width:40px}
+  .month-bar h2{font-size:20px}
+  .chart-scroll{padding-top:4px;padding-bottom:6px}
+  .chart th.room .fob{padding-top:3px;padding-bottom:3px}
+}
+.step:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
@@ -830,7 +853,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
         <button class="btn" id="login-btn" type="submit">Sign in</button>
       </form>
       <div class="notice" id="old-script" hidden></div>
-      <p class="ver" id="ver">Website version 15</p>
+      <p class="ver" id="ver">Website version 17</p>
     </div>
   </div>
 </div>
@@ -929,7 +952,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 <!-- ============ App ============ -->
 <div id="app" hidden>
   <header class="bar">
-    <h1>Avalanche Officers' Mess<span id="bar-sub">Booking Portal</span></h1>
+    <h1>Avalanche Officers' Mess</h1>
     <button class="icon-btn" id="refresh" aria-label="Refresh" title="Refresh">
       <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
     </button>
@@ -952,10 +975,9 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
         <button class="pill" id="this-month">Today</button>
         <button class="step" id="next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
-      <div class="legend"><span><i style="background:var(--vacant)"></i>Vacant</span><span><i style="background:var(--booked)"></i>Booked</span><span><i class="lg-tick"></i>Checked in</span><span><i style="background:var(--brass)"></i>Today</span><button class="export-btn" id="export" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>Export PDF</button></div>
       <div class="held" id="held" hidden></div>
       <div class="chart-scroll" id="chart-scroll"></div>
-      <p class="hint">Tap a green square to book that room from that day. Tap a bar to see the guest and check in or out. Hold a bar and drag it up or down to move the guest to another room or swap two guests. To rearrange, drop a guest on Hold at the bottom, move the others, then drag the guest back. Undo, bottom left, works for 3 minutes.</p>
+      <div class="chart-foot"><button class="export-btn" id="export" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>Export PDF</button></div>
     </section>
 
     <section id="v-today" class="narrow" hidden></section>
@@ -983,7 +1005,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 (function () {
   'use strict';
 
-  var WEBSITE_VERSION = 15, NEEDS_SCRIPT = 11;          // shown on the front page so it is easy to see what is live
+  var WEBSITE_VERSION = 17, NEEDS_SCRIPT = 12;          // shown on the front page so it is easy to see what is live
   var API = (window.BOOKING_API_URL || '').trim();
   var CONNECTED = /^https:\/\/|^\/|^http:\/\/localhost/.test(API);
   var KEY = 'aom-booking-token';
@@ -1057,6 +1079,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
         if (res.error === 'bad_request') res.message = 'The Google script is older than this page. In Apps Script use Deploy > Manage deployments > pencil > New version.';
         if (res.rooms) S.rooms = res.rooms;
         if (res.roomInfo) S.roomInfo = res.roomInfo;
+        if (res.since) S.since = res.since;
         if (typeof res.maxNights === 'number') S.maxNights = res.maxNights;
         if (res.bookings) { S.bookings = res.bookings; S.loadedAt = Date.now(); }
         if (res.bookings) setTimeout(keep, 0);
@@ -1070,7 +1093,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
   }
   function keep() {
     try {
-      if (S.inApp && S.loadedAt > 1 && localStorage.getItem(KEY)) localStorage.setItem(CACHE, JSON.stringify({ rooms: S.rooms, roomInfo: S.roomInfo, maxNights: S.maxNights, bookings: S.bookings, requests: S.requests }));
+      if (S.inApp && S.loadedAt > 1 && localStorage.getItem(KEY)) localStorage.setItem(CACHE, JSON.stringify({ rooms: S.rooms, roomInfo: S.roomInfo, since: S.since || '', maxNights: S.maxNights, bookings: S.bookings, requests: S.requests }));
     } catch (e) {}
   }
   function readToken() {
@@ -1162,17 +1185,13 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     if (S.view === 'today') renderToday(fresh);
     if (S.view === 'req') renderReq();
     updateBadge();
-    if (S.loadedAt) {
-      var hr = new Date().getHours(), td = today();
-      $('bar-sub').textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + '. ' +
-        (function () { var o = S.rooms.map(function (r) { return occupant(r, td); }).filter(Boolean), n = o.filter(isIn).length;
-          return n + (n === 1 ? ' room' : ' rooms') + ' in use' + (o.length > n ? ', ' + (o.length - n) + ' due' : ''); })();
-    }
   }
 
   /* ---------- chart ---------- */
+  function atStart() { return !!S.since && ymd(S.y, S.m, 1) <= S.since; }   // months before this are kept in the sheet only
   function renderChart(jumpToToday) {
     var y = S.y, m = S.m, t = today();
+    $('prev').disabled = atStart();
     var days = new Date(y, m, 0).getDate();
     var first = ymd(y, m, 1), afterLast = addDays(ymd(y, m, days), 1);
     $('month-name').textContent = show(first, { month: window.innerWidth < 380 ? 'short' : 'long', year: 'numeric' });
@@ -1254,6 +1273,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
   $('chart-scroll').addEventListener('click', chartTap);
   $('chart-scroll').addEventListener('keydown', chartTap);
   function shift(n) {
+    if (n < 0 && atStart()) return;
     var d = new Date(S.y, S.m - 1 + n, 1); S.y = d.getFullYear(); S.m = d.getMonth() + 1; renderChart(true);
     var box = $('chart-scroll'); box.classList.remove('fresh');           // the month slides in; the bars do not pour again
     if (box.firstChild && box.firstChild.classList) box.firstChild.classList.add(n > 0 ? 'from-right' : 'from-left');
@@ -2500,7 +2520,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
       var had = false;
       try {
         var c = JSON.parse(localStorage.getItem(CACHE) || 'null');
-        if (c && c.rooms && c.rooms.length && c.bookings) { S.rooms = c.rooms; S.roomInfo = c.roomInfo || {}; S.maxNights = c.maxNights || 0; S.bookings = c.bookings; S.requests = c.requests || []; S.loadedAt = 1; had = true; }
+        if (c && c.rooms && c.rooms.length && c.bookings) { S.rooms = c.rooms; S.roomInfo = c.roomInfo || {}; S.since = c.since || ''; S.maxNights = c.maxNights || 0; S.bookings = c.bookings; S.requests = c.requests || []; S.loadedAt = 1; had = true; }
       } catch (e) {}
       enter();                                   // open at once: last saved chart, or a placeholder
       api('list').then(function (res) {
