@@ -742,6 +742,15 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .undo-btn:disabled{opacity:.6}
 .undo-btn:active{transform:scale(.95)}
 @media (min-width:900px){.undo-btn{bottom:24px;left:24px}}
+/* checked-in tick: a small white disc with a green tick, in front of the name */
+.tick-in{display:inline-block;width:13px;height:13px;margin:0 4px -2px 0;flex:none}
+.tick-in circle{fill:rgba(255,255,255,.95)}
+.tick-in path{fill:none;stroke:#0F9F6E;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chart td.bk.one .tick-in{width:11px;height:11px;margin-right:2px}
+.chart td.bk.gone .tick-in{display:none}
+.legend i.lg-tick{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5.5' fill='white'/%3E%3Cpath d='M5.6 8.2l1.6 1.6 3.2-3.4' fill='none' stroke='%230F9F6E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,var(--bk-bg)}
+.key .tick-in{width:12px;height:12px;margin:0 1px 0 0}
+.key.in::before{display:none}
 </style>
 </head>
 <body>
@@ -925,7 +934,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
         <button class="pill" id="this-month">Today</button>
         <button class="step" id="next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
-      <div class="legend"><span><i style="background:var(--vacant)"></i>Vacant</span><span><i class="lg-exp"></i>Expected</span><span><i class="lg-in"></i>In the room</span><span><i class="lg-out"></i>Left</span><span><i style="background:var(--brass)"></i>Today</span><button class="export-btn" id="export" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>Export PDF</button></div>
+      <div class="legend"><span><i style="background:var(--vacant)"></i>Vacant</span><span><i style="background:var(--booked)"></i>Booked</span><span><i class="lg-tick"></i>Checked in</span><span><i style="background:var(--brass)"></i>Today</span><button class="export-btn" id="export" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>Export PDF</button></div>
       <div class="chart-scroll" id="chart-scroll"></div>
       <p class="hint">Tap a green square to book that room from that day. Tap a bar to see the guest and check in or out. Hold a bar and drag it up or down to move the guest to another room or swap two guests. Undo, bottom left, works for 3 minutes.</p>
     </section>
@@ -1013,6 +1022,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     var m = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)/.exec(String(ts || ''));
     return m ? short(m[1]) + ', ' + m[2] : esc(ts);
   }
+  var TICK_IN = '<svg class="tick-in" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8"/></svg>';
   function typeOf(room) { var i = (S.roomInfo || {})[room]; return i && i.type ? String(i.type) : ''; }
 
   /* ---------- talking to the Google Sheet ---------- */
@@ -1175,11 +1185,10 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
           var end = b.checkOut < afterLast ? b.checkOut : afterLast;
           var span = Math.max(1, nights(ds, end));
           var st = stateOf(b);
-          var cls = 'bk st-' + ({ exp: 'exp', arr: 'exp', late: 'late', 'in': 'in', leave: 'in', due: 'due', out: 'out', past: 'past' })[st] +
-            (known && !known[b.id] ? ' new' : '') + (st === 'past' ? ' gone' : '') + (span === 1 ? ' one' : '') +
+          var cls = 'bk' + (known && !known[b.id] ? ' new' : '') + (b.checkOut <= t ? ' gone' : '') + (span === 1 ? ' one' : '') +
             (b.checkIn < first && d === 1 ? ' from-prev' : '') + (b.checkOut > afterLast ? ' to-next' : '');
           h += '<td class="' + cls + '" colspan="' + span + '" style="--i:' + (order++) + '" data-id="' + esc(b.id) + '"' + (movable(b) ? ' data-drag="1"' : '') + ' tabindex="0" role="button" aria-label="' +
-            esc(room + ', ' + b.name + ', ' + STATES[st][0] + ', ' + short(b.checkIn) + ' to ' + short(b.checkOut) + (b.referredBy ? ', referred by ' + b.referredBy : '')) + '"><span class="nm">' + esc(b.name || 'Booked') + '</span>' +
+            esc(room + ', ' + b.name + ', ' + STATES[st][0] + ', ' + short(b.checkIn) + ' to ' + short(b.checkOut) + (b.referredBy ? ', referred by ' + b.referredBy : '')) + '"><span class="nm">' + (isIn(b) && b.checkOut > t ? TICK_IN : '') + esc(b.name || 'Booked') + '</span>' +
             (b.referredBy ? '<small class="rf">' + esc(b.referredBy) + '</small>' : '') + '</td>';
           d += span;
         } else {
@@ -1199,15 +1208,22 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     box.innerHTML = h;
     box.classList.toggle('fresh', !!jumpToToday);
     renderChart.known = {}; S.bookings.forEach(function (b) { renderChart.known[b.id] = 1; });
-    var mark = box.querySelector('thead .is-today'), band = box.querySelector('.today-band');
-    if (mark) {
-      band.style.left = (mark.offsetLeft - 2) + 'px'; band.style.width = (mark.offsetWidth + 4) + 'px';
-      band.style.height = (box.querySelector('tfoot').offsetTop - 1) + 'px'; band.hidden = false;
-    }
+    var mark = box.querySelector('thead .is-today');
+    placeBand();
     if (jumpToToday) {
       box.scrollLeft = mark ? Math.max(0, mark.offsetLeft - box.querySelector('th.corner').offsetWidth - 54) : 0;
     } else box.scrollLeft = was;
   }
+  /* The orange rectangle over today's column. Placed again whenever the chart changes width:
+     opening a card hides the page scrollbar on Windows, which makes every column a little wider for a moment. */
+  function placeBand() {
+    var box = $('chart-scroll'), mark = box.querySelector('thead .is-today'), band = box.querySelector('.today-band'), foot = box.querySelector('tfoot');
+    if (!mark || !band || !foot || !mark.offsetWidth) return;
+    band.style.left = (mark.offsetLeft - 2) + 'px'; band.style.width = (mark.offsetWidth + 4) + 'px';
+    band.style.height = (foot.offsetTop - 1) + 'px'; band.hidden = false;
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { placeBand(); }).observe($('chart-scroll'));
+  window.addEventListener('resize', placeBand);
   function chartTap(e) {
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
     var cell = e.target.closest('td'); if (!cell) return;
@@ -1261,8 +1277,8 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
         title = leaving ? esc(leaving.name) + ' leaves today' : '<span class="free-word">Vacant</span>';
         sub = next ? 'Next: ' + esc(next.name) + ' from ' + short(next.checkIn) : 'No bookings ahead';
       }
-      var kc = b ? (isIn(b) ? ' on' : (s === 'late' ? ' late' : ' exp')) : '';
-      keys += '<button type="button" class="key' + kc + '" style="--i:' + (kn++) + '" data-rm="' + esc(room) + '" aria-label="' + esc(room + (b ? ', ' + STATES[s][0] : ' vacant') + ', show in the list') + '">' + esc(room) + '</button>';
+      var kc = b ? ' on' + (isIn(b) ? ' in' : '') : '';
+      keys += '<button type="button" class="key' + kc + '" style="--i:' + (kn++) + '" data-rm="' + esc(room) + '" aria-label="' + esc(room + (b ? ', ' + STATES[s][0] : ' vacant') + ', show in the list') + '">' + (b && isIn(b) ? TICK_IN : '') + esc(room) + '</button>';
       var lead = b || leaving;
       rows += (lead ? '<button class="row" data-rm="' + esc(room) + '" data-id="' + esc(lead.id) + '">' : '<button class="row" data-rm="' + esc(room) + '" data-room="' + esc(room) + '">') +
         '<span class="fob">' + esc(room) + '</span><span class="mid"><b>' + title + '</b><small>' + sub + '</small></span>' + tag + '</button>';
@@ -1335,13 +1351,12 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
     }
     if (s === 'out') return '<div class="desk"><p>Checked out</p>' + times + '<button class="link" data-desk="undo-out">Undo check-out</button></div>';
     var from = t > b.checkOut ? t : b.checkOut, extra = clashes(b.room, from, addDays(from, 1), b.id)[0];
-    var ext = extra ? '<small>Cannot extend: ' + esc(extra.name) + ' is booked into ' + esc(b.room) + ' from ' + short(extra.checkIn) + '. Move one of them first.</small>'
-      : '<button class="btn ghost" data-desk="extend">Extend by a night</button>';
+    var ext = extra ? '' : '<button class="btn ghost" data-desk="extend">Extend by a night</button>';
     if (s === 'in') return '<div class="desk"><p>In the room<span>Due to leave on ' + long(b.checkOut) + '.</span></p>' + times +
-      '<div class="actions">' + (extra ? '' : ext) + '<button class="btn ghost" data-desk="out">Check out early</button></div>' + (extra ? ext : '') +
+      '<div class="actions' + (extra ? ' single' : '') + '">' + ext + '<button class="btn ghost" data-desk="out">Check out early</button></div>' +
       '<small>Checking out early ends the booking today, so the room shows free from tonight.</small><button class="link" data-desk="undo-in">Undo check-in</button></div>';
     return '<div class="desk"><p>' + (s === 'due' ? 'Overdue to leave<span>Was due out on ' + long(b.checkOut) + '. Check out, or extend if the guest is staying on.</span>' : 'Leaving today') + '</p>' + times +
-      '<div class="actions">' + (extra ? '' : ext) + '<button class="btn go-out" data-desk="out">Check out</button></div>' + (extra ? ext : '') +
+      '<div class="actions' + (extra ? ' single' : '') + '">' + ext + '<button class="btn go-out" data-desk="out">Check out</button></div>' +
       '<button class="link" data-desk="undo-in">Undo check-in</button></div>';
   }
 
