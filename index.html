@@ -783,6 +783,7 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
    report it too although their own toolbar already sits there, which left a blank strip under the tabs. */
 :root{--sab:env(safe-area-inset-bottom)}
 html.no-sab{--sab:0px}
+#bar-sub.saving{color:#FFE2B8}
 </style>
 </head>
 <body>
@@ -844,7 +845,7 @@ html.no-sab{--sab:0px}
         <button class="btn" id="login-btn" type="submit">Sign in</button>
       </form>
       <div class="notice" id="old-script" hidden></div>
-      <p class="ver" id="ver">Website version 17</p>
+      <p class="ver" id="ver">Website version 19</p>
     </div>
   </div>
 </div>
@@ -1002,7 +1003,7 @@ html.no-sab{--sab:0px}
 (function () {
   'use strict';
 
-  var WEBSITE_VERSION = 17, NEEDS_SCRIPT = 12;          // shown on the front page so it is easy to see what is live
+  var WEBSITE_VERSION = 19, NEEDS_SCRIPT = 14;          // shown on the front page so it is easy to see what is live
   var API = (window.BOOKING_API_URL || '').trim();
   var CONNECTED = /^https:\/\/|^\/|^http:\/\/localhost/.test(API);
   var KEY = 'aom-booking-token';
@@ -1067,7 +1068,8 @@ html.no-sab{--sab:0px}
   function api(action, data) {
     S.pending++; $('refresh').classList.add('busy');
     var body = Object.assign({ action: action, token: S.token }, data || {});
-    return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    var sent = JSON.stringify(body);
+    return fetch(API, { method: 'POST', redirect: 'follow', keepalive: action === 'batch' && sent.length < 60000, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: sent })
       .then(function (r) { return r.json(); })
       .catch(function () { return { ok: false, error: 'network', message: 'No connection. Check the internet and try again.' }; })
       .then(function (res) {
@@ -1081,6 +1083,8 @@ html.no-sab{--sab:0px}
         if (res.bookings) { S.bookings = res.bookings; S.loadedAt = Date.now(); }
         if (res.bookings) setTimeout(keep, 0);
         if (res.requests) { S.requests = res.requests; updateBadge(); }
+        var inThis = (body.ops || []).map(function (o) { return o.opId; });
+        if (res.bookings || res.requests) OUT.forEach(function (op) { if (inThis.indexOf(op.opId) === -1) applyOp(op); });
         return res;
       });
   }
@@ -1098,6 +1102,103 @@ html.no-sab{--sab:0px}
   }
   function clearToken() {
     try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); localStorage.removeItem(CACHE); } catch (e) {}
+  }
+
+
+  /* ---------- changes show at once and are saved in the background ----------
+     Each change goes into a small queue kept on this phone (the outbox) and is sent to the sheet in order.
+     If the page is closed or the signal drops, the queue is still here next time and is sent then.
+     Each change carries its own tag, so the script never applies the same change twice. */
+  var OKEY = 'aom-outbox', OUT = [], OFFLINE = false, pumping = false;
+  try { OUT = JSON.parse(localStorage.getItem(OKEY) || '[]').filter(function (op) { return Date.now() - op.at < 86400000; }); } catch (e) { OUT = []; }
+  function saveOut() { try { localStorage.setItem(OKEY, JSON.stringify(OUT)); } catch (e) {} }
+  function rid(n) { var a = new Uint8Array(n), s = ''; (window.crypto || window.msCrypto).getRandomValues(a); for (var i = 0; i < n; i++) s += (a[i] % 16).toString(16); return s; }
+  function stampNow() { var d = new Date(); return today() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function queue(action, data) {
+    var op = { opId: rid(20), action: action, data: data, at: Date.now() };
+    OUT.push(op); saveOut(); applyOp(op); keep(); pump();
+    return op;
+  }
+  /* the same change made on this phone straight away, as the script will make it in the sheet */
+  function applyOp(op) {
+    var d = op.data || {}, t = today(), b = d.bookingId ? byId(d.bookingId) : null;
+    if (op.action === 'desk' && b) {
+      if (d.op === 'in') { if (t < b.checkIn) b.checkIn = t; b.checkedIn = b.checkedIn || stampNow(); b.checkedOut = ''; }
+      else if (d.op === 'out') { if (t < b.checkOut) b.checkOut = t > b.checkIn ? t : addDays(b.checkIn, 1); b.checkedOut = b.checkedOut || stampNow(); }
+      else if (d.op === 'extend') { var from = t > b.checkOut ? t : b.checkOut; b.checkOut = addDays(from, 1); }
+      else if (d.op === 'undo-in') { b.checkedIn = ''; b.checkedOut = ''; }
+      else if (d.op === 'undo-out') b.checkedOut = '';
+    } else if (op.action === 'move' && b) {
+      var o = d.swapWith ? byId(d.swapWith) : null, was = b.room;
+      b.room = d.room; if (o) o.room = was;
+    } else if (op.action === 'revert') {
+      (d.items || []).forEach(function (it) { var x = byId(it.id); if (x) { x.room = it.room; x.checkIn = it.checkIn; x.checkOut = it.checkOut; x.checkedIn = it.checkedIn; x.checkedOut = it.checkedOut; } });
+    } else if (op.action === 'save' && d.booking) {
+      var e = byId(d.booking.id);
+      if (e) ['room', 'name', 'checkIn', 'checkOut', 'referredBy', 'phone', 'remarks', 'email'].forEach(function (k) { e[k] = d.booking[k] || ''; });
+    } else if ((op.action === 'save' || op.action === 'accept') && d.bookings) {
+      d.bookings.forEach(function (nb) {
+        if (!byId(nb.newId)) S.bookings.push({ id: nb.newId, room: nb.room, name: nb.name, checkIn: nb.checkIn, checkOut: nb.checkOut, referredBy: nb.referredBy || '',
+          phone: nb.phone || '', remarks: nb.remarks || '', email: (nb.email || '').toLowerCase(), mailed: '', checkedIn: '', checkedOut: '' });
+      });
+      var rq = op.action === 'accept' ? reqById(d.requestId) : null;
+      if (rq) { rq.status = 'Accepted'; d.bookings.forEach(function (nb) { if (rq.bookingIds.indexOf(nb.newId) === -1) rq.bookingIds.push(nb.newId); }); }
+    } else if (op.action === 'cancel') {
+      S.bookings = S.bookings.filter(function (x) { return x.id !== d.bookingId; });
+    } else if (op.action === 'decline' || op.action === 'restore') {
+      var r = reqById(d.requestId); if (r) { r.status = op.action === 'decline' ? 'Declined' : 'Pending'; r.decided = op.action === 'decline' ? stampNow() : ''; }
+    }
+  }
+  /* send the waiting changes one at a time, oldest first */
+  function batchOf(list) {                      // the waiting changes as one message, oldest first, kept under 60 kB
+    var ops = [], size = 0;
+    for (var i = 0; i < list.length && ops.length < 40; i++) {
+      var o = Object.assign({ opId: list[i].opId, action: list[i].action }, list[i].data), n = JSON.stringify(o).length;
+      if (ops.length && size + n > 55000) break;
+      ops.push(o); size += n;
+    }
+    return ops;
+  }
+  function pump() {
+    syncLine();
+    if (pumping || !OUT.length || !S.token) return;
+    pumping = true;
+    var ops = batchOf(OUT), ids = ops.map(function (o) { return o.opId; });
+    api('batch', { ops: ops }).then(function (res) {
+      pumping = false;
+      if (res.error === 'auth') { syncLine(); return; }                    // kept: sent after signing in again
+      if (res.error === 'network' || !res.results) { OFFLINE = res.error === 'network'; syncLine(); setTimeout(pump, 5000); return; }
+      OFFLINE = false;
+      OUT = OUT.filter(function (x) { return ids.indexOf(x.opId) === -1; }); saveOut();
+      var bad = res.results.filter(function (r) { return !r.ok; })[0];
+      if (bad) toast('Not saved: ' + (bad.message || 'the sheet refused this change.'), true);   // the screen now shows the sheet as it is
+      render(); keep(); pump();
+    });
+  }
+  /* switching to another app or closing it: whatever is still waiting is sent at once, and finishes even if the app is closed.
+     A change that arrives twice is applied once, so sending again later does no harm. */
+  function flush() {
+    if (!OUT.length || !S.token || !CONNECTED) return;
+    try {
+      var body = JSON.stringify({ action: 'batch', token: S.token, ops: batchOf(OUT) });
+      if (body.length < 60000) fetch(API, { method: 'POST', keepalive: true, redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).catch(function () {});
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); else pump(); });
+  window.addEventListener('pagehide', flush);
+  window.addEventListener('online', function () { OFFLINE = false; pump(); });
+  window.addEventListener('beforeunload', function (e) { if (OUT.length) { e.preventDefault(); e.returnValue = ''; } });
+  /* things that need the sheet to be up to date first (emails) wait until the queue is empty */
+  function idle() { return new Promise(function (ok) { (function wait() { if (!OUT.length) ok(); else setTimeout(wait, 150); })(); }); }
+  function apiWait(action, data) { return idle().then(function () { return api(action, data); }); }
+  /* the line under the title says when something is still saving */
+  function syncLine() {
+    var el = $('bar-sub'); if (!el || !S.loadedAt) return;
+    var n = OUT.length;
+    el.classList.toggle('saving', !!n);
+    if (n) el.textContent = OFFLINE ? 'No connection. ' + n + (n === 1 ? ' change' : ' changes') + ' will save when back online'
+      : 'Saving ' + (n === 1 ? '1 change' : n + ' changes') + '…';
+    else greet();
   }
 
   /* ---------- sign in / out ---------- */
@@ -1131,6 +1232,7 @@ html.no-sab{--sab:0px}
     S.inApp = true; S.view = 'chart';
     var t = today().split('-'); S.y = +t[0]; S.m = +t[1];
     route(); keep();
+    setTimeout(pump, 0);                          // anything left unsaved from last time goes now
   }
   $('login-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1182,6 +1284,9 @@ html.no-sab{--sab:0px}
     if (S.view === 'today') renderToday(fresh);
     if (S.view === 'req') renderReq();
     updateBadge();
+    syncLine();
+  }
+  function greet() {
     if (S.loadedAt) {
       var hr = new Date().getHours(), td = today();
       $('bar-sub').textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + '. ' +
@@ -1364,21 +1469,13 @@ html.no-sab{--sab:0px}
   /* ---------- check in, check out, extend, undo ---------- */
   var DESK_DONE = { 'in': 'checked in', out: 'checked out', extend: 'stay extended', 'undo-in': 'check-in undone', 'undo-out': 'check-out undone' };
   function desk(b, op, btn) {
-    var label = btn ? btn.textContent : '';
-    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
-    var before = snap([b.id]);
-    api('desk', { bookingId: b.id, op: op }).then(function (res) {
-      if (res.ok) {
-        remember(({ 'in': 'check-in', out: 'check-out', extend: 'extension', 'undo-in': 'undoing a check-in', 'undo-out': 'undoing a check-out' })[op] + ' of ' + (b.name || b.room), before);
-        var nb = byId(b.id) || b, open = !$('scrim').hidden;
-        render();
-        toast(nb.room + ': ' + (nb.name || 'guest') + ' ' + DESK_DONE[op] + (op === 'extend' ? ' to ' + short(nb.checkOut) : ''));
-        if (open) openDetail(b.id);
-        return;
-      }
-      if (btn) { btn.disabled = false; btn.textContent = label; }
-      if (res.error !== 'auth') toast(res.message || 'Could not save.', true);
-    });
+    var before = snap([b.id]), open = !$('scrim').hidden;
+    queue('desk', { bookingId: b.id, op: op });
+    remember(({ 'in': 'check-in', out: 'check-out', extend: 'extension', 'undo-in': 'undoing a check-in', 'undo-out': 'undoing a check-out' })[op] + ' of ' + (b.name || b.room), before);
+    var nb = byId(b.id) || b;
+    render();
+    toast(nb.room + ': ' + (nb.name || 'guest') + ' ' + DESK_DONE[op] + (op === 'extend' ? ' to ' + short(nb.checkOut) : ''));
+    if (open) openDetail(b.id);
   }
   /* the front-desk block at the top of a booking card */
   function deskBlock(b) {                      // only the times, the buttons and an undo link
@@ -1456,7 +1553,7 @@ html.no-sab{--sab:0px}
     var bm = $('bk-mail');
     if (bm) bm.addEventListener('click', function () {
       var label = bm.textContent; bm.disabled = true; bm.textContent = 'Preparing the email…';
-      api('draft', { bookingId: b.id }).then(function (res) {
+      apiWait('draft', { bookingId: b.id }).then(function (res) {
         if (res.ok) { openMail({ bookingId: b.id }, res); return; }
         bm.disabled = false; bm.textContent = label;
         if (res.error !== 'auth') toast(res.message || 'Could not prepare the email.', true);
@@ -1473,7 +1570,7 @@ html.no-sab{--sab:0px}
     del.addEventListener('click', function () {
       if (b.email) {                                        // with an email on file: offer to tell the guest before deleting
         del.disabled = true; del.textContent = 'One moment…';
-        api('draft', { bookingId: b.id, kind: 'cancel' }).then(function (res) {
+        apiWait('draft', { bookingId: b.id, kind: 'cancel' }).then(function (res) {
           if (res.ok) { openCancel(b, res); return; }
           del.disabled = false; del.textContent = 'Delete booking';
           if (res.error !== 'auth') toast(res.message || 'Could not prepare the cancellation.', true);
@@ -1485,11 +1582,9 @@ html.no-sab{--sab:0px}
         timer = setTimeout(function () { del.classList.remove('armed'); del.textContent = 'Delete booking'; }, 4000);
         return;
       }
-      clearTimeout(timer); del.disabled = true; del.textContent = 'Deleting…';
-      api('cancel', { bookingId: b.id, sendEmail: false }).then(function (res) {
-        if (res.ok) { closeSheet(); render(); toast('Booking deleted'); }
-        else if (res.error !== 'auth') { del.disabled = false; del.classList.remove('armed'); del.textContent = 'Delete booking'; toast(res.message || 'Could not delete.', true); }
-      });
+      clearTimeout(timer);
+      queue('cancel', { bookingId: b.id, sendEmail: false });
+      closeSheet(); render(); toast('Booking deleted');
     });
   }
 
@@ -1505,8 +1600,9 @@ html.no-sab{--sab:0px}
     function go(withEmail) {
       var sub = $('c-sub').value.trim(), body = $('c-body').value.trim();
       if (withEmail && (!sub || !body)) { toast('Write a subject and a message.', true); return; }
-      var send = $('c-send'), only = $('c-only'); send.disabled = true; only.disabled = true; (withEmail ? send : only).textContent = 'Deleting…';
-      api('cancel', { bookingId: b.id, sendEmail: withEmail, subject: sub, body: body }).then(function (res) {
+      if (!withEmail) { queue('cancel', { bookingId: b.id, sendEmail: false }); closeSheet(); render(); toast('Booking deleted'); return; }
+      var send = $('c-send'), only = $('c-only'); send.disabled = true; only.disabled = true; send.textContent = 'Deleting…';
+      apiWait('cancel', { bookingId: b.id, sendEmail: withEmail, subject: sub, body: body }).then(function (res) {
         if (res.ok) { closeSheet(); render(); toast(res.emailed ? 'Booking deleted and ' + res.to + ' emailed' : 'Booking deleted'); return; }
         send.disabled = false; only.disabled = false; send.textContent = 'Delete and email the cancellation'; only.textContent = 'Delete without emailing';
         if (res.error !== 'auth') toast(res.message || 'Could not delete.', true);
@@ -1628,30 +1724,20 @@ html.no-sab{--sab:0px}
       var shared = { checkIn: $('f-in').value, checkOut: $('f-out').value, referredBy: $('f-ref').value.trim(), phone: $('f-phone').value.trim(), remarks: $('f-rem').value.trim(), email: mailTo };
       var list = entries.map(function (en) { return Object.assign({ id: '', room: en.room, name: en.name.trim() }, shared); });
       var changed = isEdit && (b.room !== list[0].room || b.checkIn !== shared.checkIn || b.checkOut !== shared.checkOut || (b.name || '') !== list[0].name);
-      var save = $('f-save'); save.disabled = true; save.textContent = 'Saving…';
-      var call = isEdit ? api('save', { booking: Object.assign(list[0], { id: b.id }) })
-        : api(b.requestId ? 'accept' : 'save', { requestId: b.requestId || '', bookings: list });
-      call.then(function (res) {
-        if (res.ok) {
-          var p = shared.checkIn.split('-'); if (S.view === 'chart') { S.y = +p[0]; S.m = +p[1]; }
-          var ids = res.ids || [res.id], many = ids.length > 1;
-          closeSheet(); render();
-          toast(b.requestId ? 'Request accepted and ' + (many ? ids.length + ' rooms booked' : 'booked') : (many ? ids.length + ' rooms booked' : 'Booking saved'));
-          if (b.requestId) { if ((reqById(b.requestId) || {}).email) openReq(b.requestId); }       // its "Email the confirmation" covers every room
-          else if (isEdit && changed && mailTo) {                                                    // tell the guest what changed
-            api('draft', { bookingId: b.id, kind: 'change' }).then(function (d) { if (d.ok) openMail({ bookingId: b.id }, d); });
-          }
-          else if (many && mailTo) {                                                                 // one confirmation for all the rooms
-            api('draft', { bookingIds: ids }).then(function (d) { if (d.ok) openMail({ bookingIds: ids }, d); });
-          }
-          else if (mailTo && !(byId(ids[0]) || {}).mailed) openDetail(ids[0]);
-          return;
-        }
-        if (res.error === 'auth') return;
-        save.disabled = false; save.textContent = saveLabel;
-        if (res.error === 'clash') { check(); render(); }
-        toast(res.message || 'Could not save.', true);
-      });
+      var ids = isEdit ? [b.id] : list.map(function (x) { x.newId = rid(10); return x.newId; }), many = ids.length > 1;
+      if (isEdit) queue('save', { booking: Object.assign(list[0], { id: b.id }) });
+      else queue(b.requestId ? 'accept' : 'save', { requestId: b.requestId || '', bookings: list });
+      var p = shared.checkIn.split('-'); if (S.view === 'chart') { S.y = +p[0]; S.m = +p[1]; }
+      closeSheet(); render();
+      toast(b.requestId ? 'Request accepted and ' + (many ? ids.length + ' rooms booked' : 'booked') : (many ? ids.length + ' rooms booked' : 'Booking saved'));
+      if (b.requestId) { if ((reqById(b.requestId) || {}).email) openReq(b.requestId); }       // its "Email the confirmation" covers every room
+      else if (isEdit && changed && mailTo) {                                                    // tell the guest what changed
+        apiWait('draft', { bookingId: b.id, kind: 'change' }).then(function (d) { if (d.ok) openMail({ bookingId: b.id }, d); });
+      }
+      else if (many && mailTo) {                                                                 // one confirmation for all the rooms
+        apiWait('draft', { bookingIds: ids }).then(function (d) { if (d.ok) openMail({ bookingIds: ids }, d); });
+      }
+      else if (mailTo && !(byId(ids[0]) || {}).mailed) openDetail(ids[0]);
     });
   }
   $('new').addEventListener('click', function () { openForm({}); });
@@ -1676,10 +1762,8 @@ html.no-sab{--sab:0px}
   /* park a guest on Hold: no confirmation, Undo covers it */
   function park(a) {
     var before = snap([a.id]);
-    api('move', { bookingId: a.id, room: HOLD, swapWith: '' }).then(function (res) {
-      if (res.ok) { remember('hold of ' + a.name, before); closeSheet(); render(); toast(a.name + ' is on hold. Drag back into a room.'); return; }
-      if (res.error !== 'auth') toast(res.message || 'Could not put on hold.', true);
-    });
+    queue('move', { bookingId: a.id, room: HOLD, swapWith: '' });
+    remember('hold of ' + a.name, before); closeSheet(); render(); toast(a.name + ' is on hold. Drag back into a room.');
   }
   /* the tray of guests on hold, above the chart */
   function renderHeld() {
@@ -1710,21 +1794,13 @@ html.no-sab{--sab:0px}
       '<div class="actions"><button class="btn ghost" id="mv-no" type="button">Cancel</button><button class="btn" id="mv-yes" type="button">' + (swap ? 'Swap rooms' : 'Move') + '</button></div>');
     $('mv-no').addEventListener('click', closeSheet);
     $('mv-yes').addEventListener('click', function () {
-      var btn = this; btn.disabled = true; btn.textContent = 'Saving…';
-      var before = snap(swap ? [a.id, b.id] : [a.id]);
-      api('move', { bookingId: a.id, room: p.room, swapWith: swap ? b.id : '' }).then(function (res) {
-        if (res.ok) {
-          remember(swap ? 'swap of ' + (a.room === HOLD ? a.name : a.room) + ' and ' + p.room : 'move of ' + a.name + ' to ' + p.room, before);
-          closeSheet(); render();
-          toast(swap ? (a.room === HOLD ? a.name + ' is in ' + p.room + '. ' + b.name + ' is on hold' : a.room + ' and ' + p.room + ' swapped') : a.name + ' moved to ' + p.room);
-          var told = [a].concat(swap ? [b] : []).map(function (x) { return byId(x.id); }).filter(function (x) { return x && x.email; });
-          if (told.length) setTimeout(function () { openTell(told); }, CALM ? 0 : 220);
-          return;
-        }
-        btn.disabled = false; btn.textContent = swap ? 'Swap rooms' : 'Move';
-        if (res.error === 'clash') render();
-        if (res.error !== 'auth') toast(res.message || 'Could not change the room.', true);
-      });
+      var before = snap(swap ? [a.id, b.id] : [a.id]), fromRoom = a.room;
+      queue('move', { bookingId: a.id, room: p.room, swapWith: swap ? b.id : '' });
+      remember(swap ? 'swap of ' + (fromRoom === HOLD ? a.name : fromRoom) + ' and ' + p.room : 'move of ' + a.name + ' to ' + p.room, before);
+      closeSheet(); render();
+      toast(swap ? (fromRoom === HOLD ? a.name + ' is in ' + p.room + '. ' + b.name + ' is on hold' : fromRoom + ' and ' + p.room + ' swapped') : a.name + ' moved to ' + p.room);
+      var told = [a].concat(swap ? [b] : []).map(function (x) { return byId(x.id); }).filter(function (x) { return x && x.email; });
+      if (told.length) setTimeout(function () { openTell(told); }, CALM ? 0 : 220);
     });
   }
   /* after a move: offer to email the guests their new room */
@@ -1736,7 +1812,7 @@ html.no-sab{--sab:0px}
     Array.prototype.forEach.call($('sheet').querySelectorAll('[data-tell]'), function (el) {
       el.addEventListener('click', function () {
         el.disabled = true; el.textContent = '…';
-        api('draft', { bookingId: el.dataset.tell, kind: 'change' }).then(function (d) {
+        apiWait('draft', { bookingId: el.dataset.tell, kind: 'change' }).then(function (d) {
           if (d.ok) openMail({ bookingId: el.dataset.tell }, d);
           else { el.disabled = false; el.textContent = 'Email'; if (d.error !== 'auth') toast(d.message || 'Could not prepare the email.', true); }
         });
@@ -2242,18 +2318,15 @@ html.no-sab{--sab:0px}
     var mail = $('rq-mail');
     if (mail) mail.addEventListener('click', function () {
       var label = mail.textContent; mail.disabled = true; mail.textContent = 'Preparing the email…';
-      api('draft', { requestId: r.id }).then(function (res) {
+      apiWait('draft', { requestId: r.id }).then(function (res) {
         if (res.ok) { openMail({ requestId: r.id }, res); return; }
         mail.disabled = false; mail.textContent = label;
         if (res.error !== 'auth') toast(res.message || 'Could not prepare the email.', true);
       });
     });
     function change(action, btn, doneText) {
-      btn.disabled = true;
-      api(action, { requestId: r.id }).then(function (res) {
-        if (res.ok) { closeSheet(); render(); toast(doneText); }
-        else if (res.error !== 'auth') { btn.disabled = false; toast(res.message || 'Could not update the request.', true); }
-      });
+      queue(action, { requestId: r.id });
+      closeSheet(); render(); toast(doneText);
     }
     var dec = $('rq-decline'), timer;
     if (dec) dec.addEventListener('click', function () {
@@ -2285,7 +2358,7 @@ html.no-sab{--sab:0px}
       var sub = $('m-sub').value.trim(), body = $('m-body').value.trim();
       if (!sub || !body) { toast('Write a subject and a message.', true); return; }
       var btn = $('m-send'); btn.disabled = true; btn.textContent = 'Sending…';
-      api('sendmail', Object.assign({ subject: sub, body: body }, target)).then(function (res) {
+      apiWait('sendmail', Object.assign({ subject: sub, body: body }, target)).then(function (res) {
         if (res.ok) { closeSheet(); render(); toast((change ? 'Change emailed to ' : 'Confirmation emailed to ') + draft.to); return; }
         btn.disabled = false; btn.textContent = 'Send email';
         if (res.error !== 'auth') toast(res.message || 'Could not send the email.', true);
@@ -2485,13 +2558,8 @@ html.no-sab{--sab:0px}
   $('undo').addEventListener('click', function () {
     var list = liveUndo(), u = list[list.length - 1], btn = this;
     if (!u) { drawUndo(); return; }
-    btn.disabled = true;
-    api('revert', { items: u.items, label: u.label }).then(function (res) {
-      btn.disabled = false;
-      if (res.ok) { UNDO.splice(UNDO.indexOf(u), 1); drawUndo(); closeSheet(); render(); toast('Undone: ' + u.label); return; }
-      if (res.error === 'clash') { UNDO.splice(UNDO.indexOf(u), 1); drawUndo(); render(); }
-      if (res.error !== 'auth') toast(res.message || 'Could not undo.', true);
-    });
+    queue('revert', { items: u.items, label: u.label });
+    UNDO.splice(UNDO.indexOf(u), 1); drawUndo(); closeSheet(); render(); toast('Undone: ' + u.label);
   });
 
   /* ---------- toast ---------- */
@@ -2527,7 +2595,7 @@ html.no-sab{--sab:0px}
       } catch (e) {}
       enter();                                   // open at once: last saved chart, or a placeholder
       api('list').then(function (res) {
-        if (res.ok) { if (S.inApp && location.hash !== '#request') render(!had); return; }
+        if (res.ok) { if (S.inApp && location.hash !== '#request') render(!had); pump(); return; }
         if (res.error === 'auth') return;        // api() has already gone back to the sign-in page
         if (had) { toast('No connection. Showing the chart as last saved on this phone.', true); return; }
         S.inApp = false; route();
