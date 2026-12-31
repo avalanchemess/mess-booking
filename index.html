@@ -809,6 +809,8 @@ html.no-sab{--sab:0px}
 .ref-code{flex:none;font-weight:800;letter-spacing:.08em;font-size:14px;padding:5px 10px;border-radius:9px;background:var(--press);color:var(--ink)}
 .spam{font-weight:700;color:var(--ink)}
 #u-msg h2{margin-bottom:4px}
+.update-bar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:95;border:0;border-radius:14px;padding:12px 16px;background:var(--toast-bg);color:#fff;font-weight:700;font-size:14.5px;box-shadow:0 10px 24px -8px rgba(0,0,0,.4);animation:toast .3s var(--ease)}
+@media (min-width:900px){.update-bar{left:50%;right:auto;transform:translateX(-50%);width:460px}.park-zone{right:24px}}
 </style>
 </head>
 <body>
@@ -936,7 +938,7 @@ html.no-sab{--sab:0px}
         <button class="btn" id="login-btn" type="submit">Sign in</button>
       </form>
       <div class="notice" id="old-script" hidden></div>
-      <p class="ver" id="ver">Website version 21</p>
+      <p class="ver" id="ver">Website version 22</p>
     </div>
   </div>
 </div>
@@ -1117,7 +1119,7 @@ html.no-sab{--sab:0px}
 (function () {
   'use strict';
 
-  var WEBSITE_VERSION = 21, NEEDS_SCRIPT = 15;          // shown on the front page so it is easy to see what is live
+  var WEBSITE_VERSION = 22, NEEDS_SCRIPT = 15;          // shown on the front page so it is easy to see what is live
   var API = (window.BOOKING_API_URL || '').trim();
   var CONNECTED = /^https:\/\/|^\/|^http:\/\/localhost/.test(API);
   var KEY = 'aom-booking-token';
@@ -1187,6 +1189,7 @@ html.no-sab{--sab:0px}
       .then(function (r) { return r.json(); })
       .catch(function () { return { ok: false, error: 'network', message: 'No connection. Check the internet and try again.' }; })
       .then(function (res) {
+        checkReset(res);
         if (--S.pending === 0) $('refresh').classList.remove('busy');
         if (res.error === 'auth' && S.token) { signOut('Please sign in again.'); }
         if (res.error === 'bad_request') res.message = 'The Google script is older than this page. In Apps Script use Deploy > Manage deployments > pencil > New version.';
@@ -1220,6 +1223,54 @@ html.no-sab{--sab:0px}
     try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); localStorage.removeItem(CACHE); } catch (e) {}
   }
 
+
+
+  /* ---------- starting fresh ----------
+     1. refreshEveryone in the Google script: the next answer from the sheet carries a new mark. The page then
+        clears everything it saved on this device (signing the person out here) and reloads the newest website.
+     2. Newer website on GitHub: the page notices by itself and reloads into it, or offers a bar if someone is busy. */
+  var RKEY = 'aom-reset', resetting = false;
+  function checkReset(res) {
+    var mark = res && Number(res.reset); if (!mark || resetting) return;
+    var mine = 0; try { mine = Number(localStorage.getItem(RKEY) || 0); } catch (e) {}
+    if (!mine) { try { localStorage.setItem(RKEY, String(mark)); } catch (e) {} return; }      // first visit on this device: nothing to clear
+    if (mark > mine) hardReset(mark, 0);
+  }
+  function hardReset(mark, tries) {
+    resetting = true;
+    if (typeof OUT !== 'undefined' && OUT.length && tries < 12) { pump(); setTimeout(function () { hardReset(mark, tries + 1); }, 1500); return; }   // send waiting changes first
+    try { localStorage.clear(); sessionStorage.clear(); localStorage.setItem(RKEY, String(mark)); } catch (e) {}
+    var later = [];
+    try { if (window.caches && caches.keys) later.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) {}
+    try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) later.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
+    Promise.all(later).catch(function () {}).then(function () { location.replace(location.pathname + '?fresh=' + mark); });
+  }
+  /* after a fresh start the address is tidied again */
+  if (/[?&](fresh|v)=/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+
+  var lastLook = 0;
+  function busyNow() {
+    return !$('scrim').hidden || (typeof OUT !== 'undefined' && OUT.length > 0) || !$('request').hidden ||
+      (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+  }
+  function lookForUpdate(force) {
+    if (!force && Date.now() - lastLook < 20 * 60000) return;
+    lastLook = Date.now();
+    fetch(location.pathname + '?look=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = /var WEBSITE_VERSION = (\d+)/.exec(t || '');
+      if (!m || +m[1] <= WEBSITE_VERSION) return;
+      if (!busyNow()) { location.replace(location.pathname + '?v=' + m[1] + location.hash); return; }
+      if ($('update-bar')) return;
+      var bar = document.createElement('button');
+      bar.id = 'update-bar'; bar.type = 'button'; bar.className = 'update-bar';
+      bar.textContent = 'A new version of the portal is ready. Tap to update.';
+      bar.addEventListener('click', function () { if (typeof OUT !== 'undefined' && OUT.length) { toast('Saving your changes first…'); return; } location.replace(location.pathname + '?v=' + m[1] + location.hash); });
+      document.body.appendChild(bar);
+    }).catch(function () {});
+  }
+  setTimeout(function () { lookForUpdate(true); }, 4000);
+  setInterval(function () { if (!document.hidden) lookForUpdate(false); }, 30 * 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) lookForUpdate(false); });
 
   /* ---------- changes show at once and are saved in the background ----------
      Each change goes into a small queue kept on this phone (the outbox) and is sent to the sheet in order.
@@ -2080,7 +2131,8 @@ html.no-sab{--sab:0px}
   function pub(action, data) {                     // requests that do not need the mess password
     return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action }, data || {})) })
       .then(function (r) { return r.json(); })
-      .catch(function () { return { ok: false, error: 'network', message: 'No connection. Check the internet and try again.' }; });
+      .catch(function () { return { ok: false, error: 'network', message: 'No connection. Check the internet and try again.' }; })
+      .then(function (res) { checkReset(res); return res; });
   }
   function busy(btn, on, label) { btn.disabled = on; if (on) { btn.dataset.l = btn.textContent; btn.textContent = label || 'Please wait…'; } else btn.textContent = btn.dataset.l || btn.textContent; }
   function keepUser(token, keepLong) {
