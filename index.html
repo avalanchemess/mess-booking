@@ -805,12 +805,23 @@ html.no-sab{--sab:0px}
 .dl-list{margin:0;padding:0 0 0 18px;display:grid;gap:6px;font-size:15px;line-height:1.4}
 .dash-guide{display:grid;place-items:center;margin-top:18px;text-decoration:none}
 .pass-code{margin:8px 0 10px;text-align:center;font-size:36px;font-weight:800;letter-spacing:.12em;padding:18px;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--in)}
-.tabs{grid-template-columns:repeat(4,1fr)}
+.tabs{grid-template-columns:repeat(5,1fr)}
+.tabs button{font-size:11px}
 .ref-code{flex:none;font-weight:800;letter-spacing:.08em;font-size:14px;padding:5px 10px;border-radius:9px;background:var(--press);color:var(--ink)}
 .spam{font-weight:700;color:var(--ink)}
 #u-msg h2{margin-bottom:4px}
 .update-bar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:95;border:0;border-radius:14px;padding:12px 16px;background:var(--toast-bg);color:#fff;font-weight:700;font-size:14.5px;box-shadow:0 10px 24px -8px rgba(0,0,0,.4);animation:toast .3s var(--ease)}
 @media (min-width:900px){.update-bar{left:50%;right:auto;transform:translateX(-50%);width:460px}.park-zone{right:24px}}
+.room-rule{margin:-2px 2px 0;padding:10px 12px;border-radius:var(--r-m);background:var(--tag-warn-bg);color:var(--tag-warn-ink);font-size:14.5px}
+.p-type{margin-top:-2px}
+.p-type .opt span{min-height:42px;font-size:14.5px}
+.p-type input:disabled + span{opacity:1}
+.p-aadhaar{letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.aa{font-variant-numeric:tabular-nums;letter-spacing:.03em;color:var(--ink);font-weight:600}
+.aa-show{font-size:13px;padding:0 0 0 4px}
+.tick-all{color:#E07A00;font-weight:800}
+.sec-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px}
+.sec-btn svg{width:19px;height:19px}
 </style>
 </head>
 <body>
@@ -856,7 +867,7 @@ html.no-sab{--sab:0px}
         </button>
         <button class="choice" id="go-register" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1.6 0 3 .3 4.2.9M18 14v6M15 17h6"/></svg>
-          <span><b>Register</b><small>First time here? Use your gov.in email</small></span>
+          <span><b>Register</b><small id="reg-hint">First time here? Use your official email</small></span>
         </button>
         <button class="choice" id="go-pass" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M10 7v10" stroke-dasharray="2 2"/></svg>
@@ -879,8 +890,8 @@ html.no-sab{--sab:0px}
       <form id="u-register" class="uform" autocomplete="on" hidden novalidate>
         <button class="back-link" data-back type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
         <h2 class="uf-title">Register</h2>
-        <p class="small-note">Once the mess approves you, you can sign in and request rooms at any time.</p>
-        <label class="f">Official email<input class="in" id="ur-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" placeholder="name@….gov.in"></label>
+        <p class="small-note">Use your official email<span id="ur-allowed"> (gov.in, nic.in, drdo.in, ac.in or res.in)</span>. Once the mess approves you, you can sign in and request rooms at any time.</p>
+        <label class="f">Official email<input class="in" id="ur-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" placeholder="name@office.gov.in"></label>
         <label class="f">Password <small>(at least 8 characters, with a number)</small><span class="pw-wrap"><input class="in" id="ur-pw" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="pw-show" data-for="ur-pw">Show</button></span></label>
         <label class="f">Name<input class="in" id="ur-name" autocomplete="name" maxlength="120"></label>
         <label class="f">Rank or designation<input class="in" id="ur-desig" maxlength="120"></label>
@@ -938,7 +949,7 @@ html.no-sab{--sab:0px}
         <button class="btn" id="login-btn" type="submit">Sign in</button>
       </form>
       <div class="notice" id="old-script" hidden></div>
-      <p class="ver" id="ver">Website version 22</p>
+      <p class="ver" id="ver">Website version 25</p>
     </div>
   </div>
 </div>
@@ -998,24 +1009,26 @@ html.no-sab{--sab:0px}
           </div></fieldset>
 
           <h3 class="sec">Accommodation</h3>
+          <label class="f">Number of rooms required<input class="in" id="r-rooms" type="number" inputmode="numeric" min="1" max="20" required></label>
           <div class="two">
-            <label class="f">Number of rooms required<input class="in" id="r-rooms" type="number" inputmode="numeric" min="1" max="20" required></label>
-            <label class="f">Number of guests<input class="in" id="r-count" type="number" inputmode="numeric" min="1" max="20" value="1" required></label>
+            <label class="f">Adults<input class="in" id="r-count" type="number" inputmode="numeric" min="1" max="20" value="1" required></label>
+            <label class="f">Children <small>(up to 10 years)</small><input class="in" id="r-kids" type="number" inputmode="numeric" min="0" max="20" value="0"></label>
           </div>
-          <p class="small-note" style="margin:-6px 2px 0">For guests, count everyone who will stay, including yourself if you are staying.</p>
+          <p class="small-note" style="margin:-6px 2px 0">Count yourself among the adults if you are staying.</p>
+          <p class="room-rule">Each room: at most <b>2 adults and 2 children</b> (children up to 10 years).</p>
           <div class="two">
             <label class="f">Check-in<input class="in" type="date" id="r-in" required></label>
             <label class="f">Check-out<input class="in" type="date" id="r-out" required></label>
           </div>
           <div class="stay idle" id="r-stay" role="status"></div>
-          <fieldset class="pick"><legend>Accommodation required for (tick all that apply)</legend><div class="opts three">
+          <fieldset class="pick"><legend>Accommodation required for <span class="tick-all">(tick all that apply)</span></legend><div class="opts three">
             <label class="opt"><input type="checkbox" id="r-self"><span>Self</span></label>
             <label class="opt"><input type="checkbox" id="r-family"><span>Family</span></label>
             <label class="opt"><input type="checkbox" id="r-guests"><span>Guests</span></label>
           </div></fieldset>
 
           <div id="r-people-wrap" hidden>
-            <h3 class="sec" style="margin-bottom:8px">Particulars of the family or guests</h3>
+            <h3 class="sec" style="margin-bottom:8px">Particulars of the adults staying</h3>
             <p class="small-note" id="r-people-note"></p>
             <div id="r-people"></div>
           </div>
@@ -1061,6 +1074,7 @@ html.no-sab{--sab:0px}
     <button role="tab" data-view="chart" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>Chart</button>
     <button role="tab" data-view="today" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>Today</button>
     <button role="tab" data-view="people" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6"/></svg>People<span class="badge" id="ppl-badge" hidden></span></button>
+    <button role="tab" data-view="visit" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M2 21h20M12 12h.01"/><path d="M16 7h2a2 2 0 0 1 2 2v12"/></svg>Visitors</button>
     <button role="tab" data-view="req" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13 6.5 5h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1 2.5h5l1-2.5H20"/></svg>Requests<span class="badge" id="req-badge" hidden></span></button>
   </nav>
 
@@ -1088,6 +1102,19 @@ html.no-sab{--sab:0px}
         <button data-f="passes" aria-pressed="false">Passes</button>
       </div>
       <div id="ppl-box"></div>
+    </section>
+
+    <section id="v-visit" class="narrow" hidden>
+      <div class="view-head"><h2>Visitors</h2><p id="vis-count"></p></div>
+      <p class="small-note" style="margin:-6px 2px 10px">People visiting residents in their own rooms or quarters, not the guest rooms.</p>
+      <div class="actions single" style="margin-bottom:6px"><button class="btn" id="vis-add" type="button">Add visitors</button></div>
+      <div class="chips" id="vchips">
+        <button data-f="today" aria-pressed="true">Today</button>
+        <button data-f="tomorrow" aria-pressed="false">Tomorrow</button>
+        <button data-f="later" aria-pressed="false">Upcoming</button>
+        <button data-f="past" aria-pressed="false">Past</button>
+      </div>
+      <div id="vis-box"></div>
     </section>
 
     <section id="v-req" class="narrow" hidden>
@@ -1119,7 +1146,7 @@ html.no-sab{--sab:0px}
 (function () {
   'use strict';
 
-  var WEBSITE_VERSION = 22, NEEDS_SCRIPT = 15;          // shown on the front page so it is easy to see what is live
+  var WEBSITE_VERSION = 25, NEEDS_SCRIPT = 19;          // shown on the front page so it is easy to see what is live
   var API = (window.BOOKING_API_URL || '').trim();
   var CONNECTED = /^https:\/\/|^\/|^http:\/\/localhost/.test(API);
   var KEY = 'aom-booking-token';
@@ -1202,6 +1229,7 @@ html.no-sab{--sab:0px}
         if (res.requests) { S.requests = res.requests; updateBadge(); }
         if (res.people) S.people = res.people;
         if (res.passes) S.passes = res.passes;
+        if (res.visitors) S.visitors = res.visitors;
         var inThis = (body.ops || []).map(function (o) { return o.opId; });
         if (res.bookings || res.requests) OUT.forEach(function (op) { if (inThis.indexOf(op.opId) === -1) applyOp(op); });
         return res;
@@ -1403,9 +1431,11 @@ html.no-sab{--sab:0px}
   function signOut(message) {
     UNDO = []; $('undo').hidden = true;
     S.token = ''; S.inApp = false; S.bookings = []; S.requests = []; S.loadedAt = 0; renderChart.known = null; clearToken();
-    $('login-error').textContent = message || ''; $('pw').value = '';
-    showAdminForm(!!message);
+    $('login-error').textContent = ''; $('pw').value = '';
+    history.replaceState(null, '', location.pathname + location.search);
+    showAdminForm(false);
     route();
+    if (message) toast('You have been signed out. ' + message);
   }
   function enter() {
     S.inApp = true; S.view = 'chart';
@@ -1448,7 +1478,7 @@ html.no-sab{--sab:0px}
   /* ---------- navigation ---------- */
   function go(view) {
     S.view = view;
-    ['chart', 'today', 'people', 'req'].forEach(function (v) { $('v-' + v).hidden = v !== view; });
+    ['chart', 'today', 'people', 'visit', 'req'].forEach(function (v) { $('v-' + v).hidden = v !== view; });
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
       b.setAttribute('aria-selected', b.dataset.view === view ? 'true' : 'false');
     });
@@ -1463,6 +1493,7 @@ html.no-sab{--sab:0px}
     if (S.view === 'today') renderToday(fresh);
     if (S.view === 'req') renderReq();
     if (S.view === 'people') renderPeople();
+    if (S.view === 'visit') renderVisitors();
     updateBadge();
     syncLine();
   }
@@ -1611,6 +1642,7 @@ html.no-sab{--sab:0px}
         '<span class="fob">' + esc(room) + '</span><span class="mid"><b>' + title + '</b><small>' + sub + '</small></span>' + tag + '</button>';
     });
     $('v-today').innerHTML = '<div class="view-head"><h2>' + long(t) + '</h2></div>' +
+      '<button class="btn ghost sec-btn" id="sec-open" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Arrivals for security (PDF)</button>' +
       '<div class="desk-card"><h3>Front desk<small>' + (todo.length ? todo.length + ' to do' : '') + '</small></h3>' +
       (deskRows || '<p class="none">Nobody is waiting to check in or out.</p>') + '</div>' +
       '<div class="occ"><div class="occ-top"><b><span id="occ-n">' + inRoom + '</span> of ' + S.rooms.length + ' rooms have guests in</b><span>' +
@@ -1629,6 +1661,7 @@ html.no-sab{--sab:0px}
     }
   }
   $('v-today').addEventListener('click', function (e) {
+    if (e.target.closest('#sec-open')) { openSecurity(); return; }
     var act = e.target.closest('.mini[data-act]');
     if (act) { var ab = byId(act.dataset.id); if (ab) desk(ab, act.dataset.act, act); return; }
     var lm = e.target.closest('.link-mid'); if (lm) { openDetail(lm.dataset.id); return; }
@@ -1712,6 +1745,24 @@ html.no-sab{--sab:0px}
       '<div class="sc-mid"><b>' + (here && n > 1 ? 'Night ' + (slept + 1) + ' of ' + n : nightsText(n)) + '</b><div class="sc-track" aria-hidden="true">' + segs + '</div><span class="tag ' + st.cls + '">' + st.text + '</span></div>' +
       end('Check-out', b.checkOut, ' r') + '</div>';
   }
+  function requestOf(b) { return (S.requests || []).filter(function (r) { return (r.bookingIds || []).indexOf(b.id) !== -1; })[0] || null; }
+  function openGuests(b) {
+    var r = requestOf(b); if (!r) return;
+    var people = r.people || [], ad = people.filter(function (p) { return p.type !== 'Child'; }).length, kidsN = (r.children || 0) + (people.length - ad);
+    openSheet('<div class="sheet-head"><span class="fob">' + esc(b.room) + '</span><h2>Guest details</h2><button class="close" aria-label="Close">' + X + '</button></div>' +
+      '<p class="small-note">' + esc(b.name) + ', ' + stayDates(b.checkIn, b.checkOut) + '. ' + ad + (ad === 1 ? ' adult' : ' adults') +
+      (kidsN ? ', ' + kidsN + (kidsN === 1 ? ' child' : ' children') + ' (up to 10)' : '') + ' for the whole request (' + (r.rooms || 1) + (r.rooms > 1 ? ' rooms' : ' room') + ').</p>' +
+      peopleRows(people) +
+      '<dl class="facts" style="margin-top:14px"><div><dt>Applicant</dt><dd class="plain">' + esc(r.referredBy) + (r.designation ? ', ' + esc(r.designation) : '') + '</dd></div>' +
+      (r.account ? '<div><dt>Sent by</dt><dd class="plain">' + esc(r.account) + '</dd></div>' : '') +
+      (r.pass ? '<div><dt>Guest pass</dt><dd class="plain">' + esc(r.pass) + ', referred by ' + esc(r.passRef) + '</dd></div>' : '') + '</dl>' +
+      '<div class="actions single"><button class="btn ghost" id="gd-back" type="button">Back to the booking</button></div>');
+    Array.prototype.forEach.call($('sheet').querySelectorAll('.reveal[data-ph]'), function (el) {
+      el.addEventListener('click', function () { var ph = el.dataset.ph; el.parentNode.innerHTML = '<b>' + esc(ph) + '</b><a class="call" href="tel:' + esc(ph.replace(/[^+\d]/g, '')) + '">Call</a>'; });
+    });
+    wireReveals($('sheet'));
+    $('gd-back').addEventListener('click', function () { openDetail(b.id); });
+  }
   function openDetail(id) {
     var b = byId(id); if (!b) return;
     openSheet('<div class="sheet-head"><span class="fob">' + esc(b.room) + '</span><h2>' + esc(b.name || 'Booked') + '</h2><button class="close" aria-label="Close">' + X + '</button></div>' +
@@ -1724,12 +1775,14 @@ html.no-sab{--sab:0px}
       '<div class="actions single" style="margin-bottom:12px">' + (b.email
         ? '<button class="btn" id="bk-mail">' + (b.mailed ? 'Email the confirmation again' : 'Email the confirmation') + '</button>'
         : '<button class="btn ghost" id="bk-addmail">Add an email to send a confirmation</button>') + '</div>' +
+      (requestOf(b) && (requestOf(b).people || []).length ? '<div class="actions single" style="margin-bottom:12px"><button class="btn ghost" id="bk-guests">Guest details (' + requestOf(b).people.length + ')</button></div>' : '') +
       (movable(b) ? '<div class="actions single" style="margin-bottom:12px"><button class="btn ghost" id="bk-move">Move or swap room</button></div>' : '') +
       '<div class="actions"><button class="btn danger" id="del">Delete booking</button><button class="btn ghost" id="edit">Change booking</button></div>');
     Array.prototype.forEach.call($('sheet').querySelectorAll('[data-desk]'), function (el) {
       el.addEventListener('click', function () { desk(b, el.dataset.desk, el); });
     });
     if ($('bk-move')) $('bk-move').addEventListener('click', function () { openPickRoom(b); });
+    if ($('bk-guests')) $('bk-guests').addEventListener('click', function () { openGuests(b); });
     var bm = $('bk-mail');
     if (bm) bm.addEventListener('click', function () {
       var label = bm.textContent; bm.disabled = true; bm.textContent = 'Preparing the email…';
@@ -2134,6 +2187,14 @@ html.no-sab{--sab:0px}
       .catch(function () { return { ok: false, error: 'network', message: 'No connection. Check the internet and try again.' }; })
       .then(function (res) { checkReset(res); return res; });
   }
+  var ALLOWED = [];
+  function allowedText() { return ALLOWED.length > 1 ? ALLOWED.slice(0, -1).join(', ') + ' or ' + ALLOWED[ALLOWED.length - 1] : ALLOWED.join(''); }
+  function showAllowed(list) {
+    if (!list || !list.length) return;
+    ALLOWED = list;
+    $('ur-allowed').textContent = ' (' + allowedText() + ')';
+    $('reg-hint').textContent = 'First time here? Use your official email (' + (ALLOWED.length > 3 ? ALLOWED.slice(0, 3).join(', ') + '…' : allowedText()) + ')';
+  }
   function busy(btn, on, label) { btn.disabled = on; if (on) { btn.dataset.l = btn.textContent; btn.textContent = label || 'Please wait…'; } else btn.textContent = btn.dataset.l || btn.textContent; }
   function keepUser(token, keepLong) {
     U.token = token;
@@ -2143,8 +2204,8 @@ html.no-sab{--sab:0px}
     U = { token: '', user: null, dash: null, requests: [] };
     try { localStorage.removeItem(UKEY); sessionStorage.removeItem(UKEY); } catch (e) {}
     history.replaceState(null, '', location.pathname + location.search);
-    screen('login'); startFront(); panel('u-signin');
-    $('us-error').textContent = message || '';
+    screen('login'); startFront(); panel('choose');
+    if (message) toast('You have been signed out. ' + message);
   }
   function useMe(res) { U.user = res.user; U.dash = res.dash; U.requests = res.requests || []; if (res.maxNights) G.maxNights = res.maxNights; }
   function message(title, text, button, then) {
@@ -2180,7 +2241,8 @@ html.no-sab{--sab:0px}
       lab: $('ur-lab').value.trim(), mobile: $('ur-mobile').value.trim(), workStatus: st ? st.value : '' };
     function need(id, msg) { err.textContent = msg; var el = $(id); if (el) el.focus(); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return need('ur-email', 'Enter your official email address.');
-    if (!/(^|[@.])gov\.in$/.test(d.email.split('@')[1] || '')) return need('ur-email', 'Register with your official email address ending in gov.in.');
+    var dom = d.email.split('@')[1] || '';
+    if (ALLOWED.length && !ALLOWED.some(function (e) { return dom === e || dom.slice(-(e.length + 1)) === '.' + e; })) return need('ur-email', 'Register with your official email address ending in ' + allowedText() + '.');
     if (d.password.length < 8 || !/[A-Za-z]/.test(d.password) || !/[0-9]/.test(d.password)) return need('ur-pw', 'Use at least 8 characters for the password, with letters and a number.');
     if (!d.name) return need('ur-name', 'Enter your name.');
     if (!d.designation) return need('ur-desig', 'Enter your rank or designation.');
@@ -2587,32 +2649,64 @@ html.no-sab{--sab:0px}
     PASS = {}; try { sessionStorage.removeItem(PKEY); } catch (e) {}
     history.pushState('', document.title, location.pathname + location.search); route(); panel('choose');
   });
-  /* one set of particulars for each person other than the applicant */
+  /* one set of particulars for every person staying, the applicant first when Self is ticked */
   function peopleNeeded() {
-    if (!$('r-family').checked && !$('r-guests').checked) return 0;
-    var n = (parseInt($('r-count').value, 10) || 0) - ($('r-self').checked ? 1 : 0);
-    return Math.max(1, Math.min(20, n));
+    if (!$('r-self').checked && !$('r-family').checked && !$('r-guests').checked) return 0;
+    return Math.max(1, Math.min(20, parseInt($('r-count').value, 10) || 0));
   }
   function readPeople() {
     return Array.prototype.map.call($('r-people').querySelectorAll('.person'), function (el) {
-      return { name: el.querySelector('.p-name').value.trim(), contact: el.querySelector('.p-contact').value.trim(), address: el.querySelector('.p-addr').value.trim() };
+      return { name: el.querySelector('.p-name').value.trim(), contact: el.querySelector('.p-contact').value.trim(),
+        aadhaar: el.querySelector('.p-aadhaar').value.replace(/\D/g, ''), type: 'Adult' };
     });
   }
   function drawPeople() {
-    var n = peopleNeeded(), old = readPeople(), h = '';
+    var n = peopleNeeded(), old = readPeople(), h = '', self = $('r-self').checked;
     $('r-people-wrap').hidden = n === 0;
     for (var i = 0; i < n; i++) {
-      var o = old[i] || { name: '', contact: '', address: '' }, opt = ' <small>(optional)</small>';
-      h += '<div class="person"><p class="p-title">' + (n === 1 ? 'Family member or guest' : 'Person ' + (i + 1) + ' of ' + n) + '</p>' +
-        '<label class="f">Name, with rank or relationship<input class="in p-name" maxlength="120" value="' + esc(o.name) + '"></label>' +
-        '<label class="f"><span>Contact number' + opt + '</span><input class="in p-contact" type="tel" inputmode="tel" maxlength="40" value="' + esc(o.contact) + '"></label>' +
-        '<label class="f"><span>Address' + opt + '</span><input class="in p-addr" maxlength="200" value="' + esc(o.address) + '"></label></div>';
+      var o = old[i] || { name: '', contact: '', aadhaar: '', type: 'Adult' };
+      var me = self && i === 0;
+      if (me && !o.name) { o.name = $('r-ref').value.trim(); o.contact = o.contact || $('r-myphone').value.trim(); }
+      var aa = o.aadhaar ? o.aadhaar.replace(/(\d{4})(?=\d)/g, '$1 ') : '';
+      h += '<div class="person"><p class="p-title">' + (me ? 'You' : 'Adult ' + (i + 1) + ' of ' + n) + '</p>' +
+        '<label class="f">Full name' + (me ? '' : ', with rank or relationship') + '<input class="in p-name" maxlength="120" value="' + esc(o.name) + '"></label>' +
+
+        '<label class="f">Aadhaar number<input class="in p-aadhaar" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="1234 5678 9012" value="' + esc(aa) + '"></label>' +
+        '<label class="f"><span>Phone <small>(optional)</small></span><input class="in p-contact" type="tel" inputmode="tel" maxlength="40" value="' + esc(o.contact) + '"></label></div>';
     }
     $('r-people').innerHTML = h;
-    $('r-people-note').textContent = n === 0 ? '' : (n === 1 ? 'One entry' : n + ' entries') + ', from the number of guests' + ($('r-self').checked ? ' less yourself.' : '.');
+    $('r-people-note').textContent = n ? 'Name and Aadhaar number of every adult' + (n > 1 ? ' (' + n + ' adults)' : '') + '. Phone is optional. Children need no details.' : '';
   }
   ['r-count', 'r-self', 'r-family', 'r-guests'].forEach(function (id) { $(id).addEventListener('change', drawPeople); });
   $('r-count').addEventListener('input', drawPeople);
+  /* Aadhaar is typed in groups of four */
+  $('r-people').addEventListener('input', function (e) {
+    if (!e.target.classList.contains('p-aadhaar')) return;
+    var d = e.target.value.replace(/\D/g, '').slice(0, 12); e.target.value = d.replace(/(\d{4})(?=\d)/g, '$1 ');
+  });
+  /* Aadhaar: 12 digits, not starting with 0 or 1, last digit a Verhoeff check digit (catches most typing slips) */
+  var VD = [[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+  var VP = [[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+  function aadhaarOk(s) {
+    if (!/^[2-9]\d{11}$/.test(s)) return false;
+    var c = 0, ds = s.split('').reverse();
+    for (var i = 0; i < ds.length; i++) c = VD[c][VP[i % 8][+ds[i]]];
+    return c === 0;
+  }
+  function maskAadhaar(s) { return s && s.length === 12 ? 'XXXX XXXX ' + s.slice(8) : 'Not given'; }
+  /* the list of people staying, for the admin: Aadhaar masked until Show is tapped */
+  function peopleRows(people) {
+    return '<div class="rows">' + people.map(function (p) {
+      return '<div class="row"><span class="mid"><b>' + esc(p.name) + '</b><small>' + (p.type === 'Child' ? 'Child' : '') +
+        (p.aadhaar ? (p.type === 'Child' ? ' · ' : '') + 'Aadhaar <span class="aa">' + maskAadhaar(p.aadhaar) + '</span> <button class="link aa-show" type="button" data-aa="' + esc(p.aadhaar) + '">Show</button>' : (p.address ? esc(p.address) : '')) + '</small></span>' +
+        (p.contact ? '<span class="ph"><button class="reveal" data-ph="' + esc(p.contact) + '">Show number</button></span>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function wireReveals(box) {
+    Array.prototype.forEach.call(box.querySelectorAll('.aa-show'), function (b) {
+      b.addEventListener('click', function () { var s = b.dataset.aa; b.previousElementSibling.textContent = s.replace(/(\d{4})(?=\d)/g, '$1 '); b.remove(); });
+    });
+  }
   function picked(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
 
   $('req-form').addEventListener('submit', function (e) {
@@ -2623,7 +2717,8 @@ html.no-sab{--sab:0px}
     var sent = {
       referredBy: $('r-ref').value.trim(), designation: $('r-desig').value.trim(), refPhone: $('r-myphone').value.trim(), lab: $('r-lab').value.trim(),
       workStatus: picked('r-status'), purpose: picked('r-purpose'),
-      rooms: parseInt($('r-rooms').value, 10), guests: parseInt($('r-count').value, 10), checkIn: $('r-in').value, checkOut: $('r-out').value,
+      rooms: parseInt($('r-rooms').value, 10), adults: parseInt($('r-count').value, 10), children: parseInt($('r-kids').value || '0', 10),
+      guests: (parseInt($('r-count').value, 10) || 0) + (parseInt($('r-kids').value || '0', 10) || 0), checkIn: $('r-in').value, checkOut: $('r-out').value,
       forSelf: $('r-self').checked, forFamily: $('r-family').checked, forGuests: $('r-guests').checked,
       people: people, certified: $('r-cert1').checked && $('r-cert2').checked
     };
@@ -2637,15 +2732,24 @@ html.no-sab{--sab:0px}
     if (!sent.workStatus && !asGuest) return need(document.querySelector('input[name="r-status"]'), 'Choose Working or Retired.');
     if (!sent.purpose) return need(document.querySelector('input[name="r-purpose"]'), 'Choose the purpose of visit.');
     if (!(sent.rooms >= 1 && sent.rooms <= 20)) return need('r-rooms', 'Enter the number of rooms required.');
-    if (!(sent.guests >= 1 && sent.guests <= 20)) return need('r-count', 'Enter the number of guests, from 1 to 20.');
+    if (!(sent.adults >= 1 && sent.adults <= 20)) return need('r-count', 'Enter the number of adults, from 1 to 20.');
+    if (!(sent.children >= 0 && sent.children <= 20)) return need('r-kids', 'Enter the number of children (0 if none).');
     if (!stayLine()) return need(sent.checkIn ? 'r-out' : 'r-in', $('r-stay').textContent);
     if (!sent.forSelf && !others) return need('r-self', 'Choose who the accommodation is for.');
-    if (!others && sent.guests !== 1) return need('r-count', 'You ticked Self only. Tick Family or Guests as well, or change the number of guests to 1.');
+    if (!others && sent.guests !== 1) return need('r-count', 'You ticked Self only. Tick Family or Guests as well, or change the number of adults to 1 and children to 0.');
     if (others && sent.forSelf && sent.guests < 2) return need('r-count', 'The number of guests should count you and your family or guests, so it must be at least 2.');
-    if (others) {
-      var cards = $('r-people').querySelectorAll('.person');
-      for (var i = 0; i < people.length; i++) if (!people[i].name) return need(cards[i].querySelector('.p-name'), 'Enter the name of each family member or guest.');
-    } else sent.people = [];
+    var cards = $('r-people').querySelectorAll('.person'), seenA = {}, adults = sent.adults, kids = sent.children;
+    if (people.length !== adults) return need('r-count', 'Give the name and Aadhaar number of all ' + adults + ' adults staying.');
+    for (var i = 0; i < people.length; i++) {
+      if (!people[i].name) return need(cards[i].querySelector('.p-name'), 'Enter the full name of each adult staying.');
+      if (!aadhaarOk(people[i].aadhaar)) return need(cards[i].querySelector('.p-aadhaar'), 'The Aadhaar number of ' + people[i].name + ' is not right. Check all 12 digits.');
+      if (seenA[people[i].aadhaar]) return need(cards[i].querySelector('.p-aadhaar'), 'The same Aadhaar number is given twice.');
+      seenA[people[i].aadhaar] = 1;
+    }
+    if (adults > 2 * sent.rooms || kids > 2 * sent.rooms) {
+      var needRooms = Math.max(Math.ceil(adults / 2), Math.ceil(kids / 2));
+      return need('r-rooms', 'A room takes at most 2 adults and 2 children (up to 10 years). ' + adults + (adults === 1 ? ' adult and ' : ' adults and ') + kids + (kids === 1 ? ' child need ' : ' children need ') + 'at least ' + needRooms + ' rooms.');
+    }
     if (!sent.certified) return need($('r-cert1').checked ? 'r-cert2' : 'r-cert1', 'Tick both declarations to send the request.');
     if (!$('r-code-wrap').hidden && !$('r-code').value.trim()) return need('r-code', 'Enter the request code given to you by the mess.');
     err.textContent = '';
@@ -2663,7 +2767,7 @@ html.no-sab{--sab:0px}
     });
   });
   function showDone(ref, r, email) {
-    var staying = (r.forSelf ? [r.referredBy] : []).concat(r.people.map(function (p) { return p.name; })).join(', ');
+    var staying = r.people.map(function (p) { return p.name; }).join(', ');
     $('req-done').innerHTML = '<h2>Request sent</h2><p>The mess has your request and will confirm with you' + (email ? ' by email at ' + esc(email) : '') + '. Nothing is booked until they do.</p>' +
       '<p class="ref">Reference <b>' + esc(ref) + '</b></p><dl class="facts">' +
       '<div><dt>Applicant</dt><dd class="plain">' + esc(r.referredBy) + '</dd></div>' +
@@ -2678,7 +2782,7 @@ html.no-sab{--sab:0px}
       ['r-rooms', 'r-in', 'r-out'].forEach(function (id) { $(id).value = ''; });
       ['r-self', 'r-family', 'r-guests', 'r-cert1', 'r-cert2'].forEach(function (id) { $(id).checked = false; });
       Array.prototype.forEach.call(document.querySelectorAll('input[name="r-purpose"]'), function (el) { el.checked = false; });
-      $('r-count').value = 1; $('r-people').innerHTML = ''; drawPeople();
+      $('r-count').value = 1; $('r-kids').value = 0; $('r-people').innerHTML = ''; drawPeople();
       $('req-done').hidden = true; $('req-form-wrap').hidden = false; stayLine();
     }
     $('done-more').addEventListener('click', function () { reset(); window.scrollTo(0, 0); });
@@ -2736,17 +2840,14 @@ html.no-sab{--sab:0px}
       (r.purpose ? '<div><dt>Purpose</dt><dd class="plain">' + esc(r.purpose) + '</dd></div>' : '') +
       (r.accFor ? '<div><dt>Staying</dt><dd class="plain">' + esc(r.accFor) + '</dd></div>' : '') +
       '<div><dt>Rooms wanted</dt><dd' + (r.rooms ? '>' + r.rooms : ' class="plain">Not given') + '</dd></div>' +
-      '<div><dt>Guests</dt><dd class="plain">' + r.guests + '</dd></div>' +
+      '<div><dt>Guests</dt><dd class="plain">' + (r.guests - (r.children || 0)) + ((r.guests - (r.children || 0)) === 1 ? ' adult' : ' adults') + (r.children ? ', ' + r.children + (r.children === 1 ? ' child' : ' children') + ' (up to 10)' : '') + '</dd></div>' +
       '<div><dt>Check-in</dt><dd>' + long(r.checkIn) + '</dd></div>' +
       '<div><dt>Check-out</dt><dd>' + long(r.checkOut) + '</dd></div>' +
       '<div><dt>Stay</dt><dd class="plain">' + nightsText(nights(r.checkIn, r.checkOut)) + ' <span class="tag ' + tag[0] + '" style="margin-left:8px">' + tag[1] + '</span></dd></div>' +
       (people.length ? '' : phoneRow('Guest phone', r.phone)) +
       (r.info ? '<div><dt>Other details</dt><dd class="plain">' + esc(r.info) + '</dd></div>' : '') +
       '<div><dt>Received</dt><dd class="plain">' + esc(r.received) + '</dd></div></dl>';
-    if (people.length) html += '<p class="sub-head">Family or guests</p><div class="rows">' + people.map(function (p) {
-      return '<div class="row"><span class="mid"><b>' + esc(p.name) + '</b>' + (p.address ? '<small>' + esc(p.address) + '</small>' : '') + '</span>' +
-        (p.contact ? '<span class="ph"><button class="reveal" data-ph="' + esc(p.contact) + '">Show number</button></span>' : '') + '</div>';
-    }).join('') + '</div>';
+    if (people.length) html += '<p class="sub-head">People staying</p>' + peopleRows(people);
     if (r.status === 'Accepted') {
       html += linked.length ? '<p class="sub-head">Booked for this request' + (r.rooms ? ' (' + linked.length + ' of ' + roomsText(r.rooms) + ' wanted)' : '') + '</p><div class="rows">' + linked.map(function (b) {
         return '<button class="row" data-id="' + esc(b.id) + '"><span class="fob">' + esc(b.room) + '</span><span class="mid"><b>' + esc(b.name) + '</b><small>' +
@@ -2770,6 +2871,7 @@ html.no-sab{--sab:0px}
         el.parentNode.innerHTML = '<b>' + esc(ph) + '</b><a class="call" href="tel:' + esc(ph.replace(/[^+\d]/g, '')) + '">Call</a>';
       });
     });
+    wireReveals($('sheet'));
     Array.prototype.forEach.call($('sheet').querySelectorAll('.row[data-id]'), function (el) {
       el.addEventListener('click', function () { openDetail(el.dataset.id); });
     });
@@ -3004,6 +3106,301 @@ html.no-sab{--sab:0px}
   $('export').addEventListener('click', openExport);
 
 
+  /* ---------- visitors to residents' own rooms or quarters (entered by mess staff) ---------- */
+  S.visitors = []; S.vfilter = 'today';
+  function visitDays(v) { return v.till ? stayDates(v.date, v.till) : show(v.date, { weekday: 'short' }) + ' ' + show(v.date, { day: 'numeric', month: 'short' }); }
+  function visitorsOn(D) { return (S.visitors || []).filter(function (v) { return v.date === D; }); }
+  function renderVisitors() {
+    var t = today(), tm = addDays(t, 1), f = S.vfilter;
+    var list = (S.visitors || []).filter(function (v) {
+      var end = v.till || v.date;
+      if (f === 'today') return v.date <= t && end >= t;
+      if (f === 'tomorrow') return v.date <= tm && end >= tm;
+      if (f === 'later') return v.date > t;
+      return end < t;
+    }).sort(function (a, b) { return f === 'past' ? (a.date < b.date ? 1 : -1) : (a.date < b.date ? -1 : 1); });
+    $('vis-count').textContent = list.length + (list.length === 1 ? ' entry' : ' entries');
+    $('vis-box').innerHTML = '<div class="rows">' + (list.length ? list.map(function (v) {
+      var n = v.people.length;
+      return '<button class="row" data-vid="' + esc(v.id) + '"><span class="mid"><b>' + esc(v.people.map(function (p) { return p.name; }).join(', ')) + '</b>' +
+        '<small>To ' + esc(v.host) + ', ' + esc(v.place) + '</small><small>' + visitDays(v) + '. ' + n + (n === 1 ? ' adult' : ' adults') +
+        (v.children ? ', ' + v.children + (v.children === 1 ? ' child' : ' children') : '') + (v.vehicle ? '. Vehicle ' + esc(v.vehicle) : '') + '</small></span></button>';
+    }).join('') : '<p class="empty">' + { today: 'No visitors today.', tomorrow: 'No visitors tomorrow.', later: 'No visitors coming up.', past: 'No past visitors in the last three months.' }[f] + '</p>') + '</div>';
+  }
+  $('vchips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    S.vfilter = b.dataset.f;
+    Array.prototype.forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+    renderVisitors();
+  });
+  $('vis-box').addEventListener('click', function (e) { var r = e.target.closest('.row'); if (r && r.dataset.vid) openVisitor(r.dataset.vid); });
+  $('vis-add').addEventListener('click', function () { openVisitorForm(null); });
+  function openVisitor(id) {
+    var v = (S.visitors || []).filter(function (x) { return x.id === id; })[0]; if (!v) return;
+    openSheet('<div class="sheet-head"><h2>Visitors</h2><button class="close" aria-label="Close">' + X + '</button></div>' +
+      '<dl class="facts"><div><dt>Visiting</dt><dd class="plain">' + esc(v.host) + '</dd></div><div><dt>Room / quarter</dt><dd class="plain">' + esc(v.place) + '</dd></div>' +
+      '<div><dt>When</dt><dd class="plain">' + visitDays(v) + '</dd></div>' + (v.purpose ? '<div><dt>Purpose</dt><dd class="plain">' + esc(v.purpose) + '</dd></div>' : '') +
+      (v.vehicle ? '<div><dt>Vehicle</dt><dd class="plain">' + esc(v.vehicle) + '</dd></div>' : '') +
+      '<div><dt>Children</dt><dd class="plain">' + (v.children || 'None') + '</dd></div>' + (v.remarks ? '<div><dt>Remarks</dt><dd class="plain">' + esc(v.remarks) + '</dd></div>' : '') + '</dl>' +
+      '<p class="sub-head">Adults</p>' + peopleRows(v.people) +
+      '<div class="actions" style="margin-top:16px"><button class="btn danger" id="vd-del" type="button">Delete</button><button class="btn ghost" id="vd-edit" type="button">Change</button></div>');
+    Array.prototype.forEach.call($('sheet').querySelectorAll('.reveal[data-ph]'), function (el) {
+      el.addEventListener('click', function () { var ph = el.dataset.ph; el.parentNode.innerHTML = '<b>' + esc(ph) + '</b><a class="call" href="tel:' + esc(ph.replace(/[^+\d]/g, '')) + '">Call</a>'; });
+    });
+    wireReveals($('sheet'));
+    $('vd-edit').addEventListener('click', function () { openVisitorForm(v); });
+    $('vd-del').addEventListener('click', function () {
+      var b = this; if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to delete'; return; }
+      busy(b, true, 'Deleting…');
+      api('visitordelete', { id: v.id }).then(function (res) {
+        if (res.ok) { closeSheet(); render(); toast('Visitor entry deleted'); return; }
+        busy(b, false); if (res.error !== 'auth') toast(res.message || 'Could not delete.', true);
+      });
+    });
+  }
+  function openVisitorForm(v) {
+    v = v || { date: today(), till: '', host: '', place: '', purpose: '', vehicle: '', children: 0, remarks: '', people: [{ name: '', contact: '', aadhaar: '' }] };
+    function card(p, i) {
+      return '<div class="person"><div class="re-top"><p class="p-title">Adult ' + (i + 1) + '</p>' + (i ? '<button class="re-x vf-x" type="button" aria-label="Remove">' + X + '</button>' : '') + '</div>' +
+        '<label class="f">Full name<input class="in p-name" maxlength="120" value="' + esc(p.name) + '"></label>' +
+        '<label class="f">Aadhaar number<input class="in p-aadhaar" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="1234 5678 9012" value="' + esc((p.aadhaar || '').replace(/(\d{4})(?=\d)/g, '$1 ')) + '"></label>' +
+        '<label class="f"><span>Phone <small>(optional)</small></span><input class="in p-contact" type="tel" inputmode="tel" maxlength="40" value="' + esc(p.contact) + '"></label></div>';
+    }
+    openSheet('<div class="sheet-head"><h2>' + (v.id ? 'Change visitors' : 'Add visitors') + '</h2><button class="close" aria-label="Close">' + X + '</button></div>' +
+      '<form id="vf" novalidate><div class="two"><label class="f">Date of visit<input class="in" type="date" id="vf-date" value="' + esc(v.date) + '"></label>' +
+      '<label class="f"><span>Till <small>(if staying)</small></span><input class="in" type="date" id="vf-till" value="' + esc(v.till) + '"></label></div>' +
+      '<label class="f">Visiting (name and rank)<input class="in" id="vf-host" maxlength="160" value="' + esc(v.host) + '"></label>' +
+      '<label class="f">Their room or quarter<input class="in" id="vf-place" maxlength="120" value="' + esc(v.place) + '"></label>' +
+      '<div class="two"><label class="f"><span>Purpose <small>(optional)</small></span><input class="in" id="vf-purpose" maxlength="200" value="' + esc(v.purpose) + '"></label>' +
+      '<label class="f"><span>Vehicle no. <small>(optional)</small></span><input class="in" id="vf-vehicle" maxlength="40" autocapitalize="characters" value="' + esc(v.vehicle) + '"></label></div>' +
+      '<p class="sub-head" style="margin-bottom:0">Adults: name and Aadhaar</p><div id="vf-people">' + v.people.map(card).join('') + '</div>' +
+      '<button class="btn ghost" id="vf-more" type="button">Add another adult</button>' +
+      '<label class="f">Children <small>(up to 10 years, no details needed)</small><input class="in" id="vf-kids" type="number" inputmode="numeric" min="0" max="20" value="' + (v.children || 0) + '"></label>' +
+      '<label class="f"><span>Remarks <small>(optional)</small></span><textarea class="in" id="vf-rem" rows="2" maxlength="500">' + esc(v.remarks) + '</textarea></label>' +
+      '<div class="actions single"><button class="btn" id="vf-save" type="submit">Save</button></div></form>');
+    function readCards() {
+      return Array.prototype.map.call($('vf-people').querySelectorAll('.person'), function (el) {
+        return { name: el.querySelector('.p-name').value.trim(), contact: el.querySelector('.p-contact').value.trim(), aadhaar: el.querySelector('.p-aadhaar').value.replace(/\D/g, '') };
+      });
+    }
+    function redraw(list) { $('vf-people').innerHTML = list.map(card).join(''); }
+    $('vf-more').addEventListener('click', function () { var l = readCards(); l.push({ name: '', contact: '', aadhaar: '' }); redraw(l); var n = $('vf-people').querySelectorAll('.p-name'); n[n.length - 1].focus(); });
+    $('vf-people').addEventListener('click', function (e) {
+      var x = e.target.closest('.vf-x'); if (!x) return;
+      var cards = Array.prototype.slice.call($('vf-people').querySelectorAll('.person')), i = cards.indexOf(x.closest('.person')), l = readCards();
+      l.splice(i, 1); redraw(l);
+    });
+    $('vf-people').addEventListener('input', function (e) {
+      if (!e.target.classList.contains('p-aadhaar')) return;
+      var d = e.target.value.replace(/\D/g, '').slice(0, 12); e.target.value = d.replace(/(\d{4})(?=\d)/g, '$1 ');
+    });
+    $('vf').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var people = readCards(), cards = $('vf-people').querySelectorAll('.person'), seen = {};
+      function stop(el, msg) { toast(msg, true); if (el) el.focus(); }
+      var out = { id: v.id || '', date: $('vf-date').value, till: $('vf-till').value, host: $('vf-host').value.trim(), place: $('vf-place').value.trim(),
+        purpose: $('vf-purpose').value.trim(), vehicle: $('vf-vehicle').value.trim().toUpperCase(), children: parseInt($('vf-kids').value || '0', 10) || 0, remarks: $('vf-rem').value.trim(), people: people };
+      if (!out.date) return stop($('vf-date'), 'Choose the date of the visit.');
+      if (out.till && out.till < out.date) return stop($('vf-till'), 'The last day must be on or after the date of the visit.');
+      if (!out.host) return stop($('vf-host'), 'Enter whom they are visiting.');
+      if (!out.place) return stop($('vf-place'), 'Enter the room or quarter they are visiting.');
+      for (var i = 0; i < people.length; i++) {
+        if (!people[i].name) return stop(cards[i].querySelector('.p-name'), 'Enter the name of each adult.');
+        if (!aadhaarOk(people[i].aadhaar)) return stop(cards[i].querySelector('.p-aadhaar'), 'The Aadhaar number of ' + people[i].name + ' is not right. Check all 12 digits.');
+        if (seen[people[i].aadhaar]) return stop(cards[i].querySelector('.p-aadhaar'), 'The same Aadhaar number is given twice.');
+        seen[people[i].aadhaar] = 1;
+      }
+      var b = $('vf-save'); busy(b, true, 'Saving…');
+      api('visitor', { visitor: out }).then(function (res) {
+        if (res.ok) { closeSheet(); render(); toast(v.id ? 'Visitor entry changed' : 'Visitors added'); return; }
+        busy(b, false); if (res.error !== 'auth') toast(res.message || 'Could not save.', true);
+      });
+    });
+  }
+
+  /* ---------- arrivals for security: guests arriving at the guest rooms, and visitors, on a day, as a PDF ---------- */
+  function securityGroups(D) {
+    var groups = {}, order = [];
+    S.bookings.forEach(function (b) {
+      var here = b.checkIn <= D && b.checkOut > D, leaving = b.checkOut === D;
+      if (!here && !leaving) return;
+      var r = requestOf(b), key = r ? 'r' + r.id : 'b' + b.id;
+      if (!groups[key]) { groups[key] = { r: r, bookings: [] }; order.push(key); }
+      groups[key].bookings.push(b);
+    });
+    return order.map(function (k) {
+      var g = groups[k], bs = g.bookings.sort(function (a, c) { return a.room < c.room ? -1 : 1; });
+      var cin = bs.reduce(function (m, b) { return b.checkIn < m ? b.checkIn : m; }, bs[0].checkIn);
+      var cout = bs.reduce(function (m, b) { return b.checkOut > m ? b.checkOut : m; }, bs[0].checkOut);
+      var kind = bs.some(function (b) { return b.checkIn === D; }) ? 'arr' : bs.every(function (b) { return b.checkOut === D; }) ? 'dep' : 'stay';
+      var ppl = g.r ? (g.r.people || []).filter(function (p) { return p.type !== 'Child'; }) : [];
+      var kids = g.r ? (g.r.children || 0) + (g.r.people || []).filter(function (p) { return p.type === 'Child'; }).length : 0;
+      var inAt = bs.map(function (b) { return b.checkedIn; }).filter(Boolean)[0] || '';
+      return { kind: kind, rooms: bs.map(function (b) { return b.room === 'Holding' ? 'On hold' : b.room; }), checkIn: cin, checkOut: cout, r: g.r,
+        names: bs.map(function (b) { return b.name; }), people: ppl, kids: kids, checkedIn: inAt,
+        checkedOut: bs.every(function (b) { return b.checkedOut; }) ? bs[0].checkedOut : '' };
+    }).sort(function (a, c) { return a.rooms[0] < c.rooms[0] ? -1 : 1; });
+  }
+  function makePdf(streams, W, H, title) {                 // the same small PDF writer as the chart export
+    var objs = [];
+    function add(body) { objs.push(body); return objs.length; }
+    var f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    var f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    var pagesId = add(''), kids = [];
+    streams.forEach(function (st) {
+      var c = add('<< /Length ' + st.length + ' >>\nstream\n' + st + '\nendstream');
+      kids.push(add('<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 ' + f1 + ' 0 R /F2 ' + f2 + ' 0 R >> >> /Contents ' + c + ' 0 R >>'));
+    });
+    objs[pagesId - 1] = '<< /Type /Pages /Kids [' + kids.map(function (k) { return k + ' 0 R'; }).join(' ') + '] /Count ' + kids.length + ' >>';
+    var cat = add('<< /Type /Catalog /Pages ' + pagesId + ' 0 R >>');
+    var info = add('<< /Title (' + pdfSafe(title).replace(/[\\()]/g, '\\$&') + ') /Producer (Booking Portal) >>');
+    var out = '%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n', offs = [];
+    objs.forEach(function (body, i) { offs.push(out.length); out += (i + 1) + ' 0 obj\n' + body + '\nendobj\n'; });
+    var xref = out.length;
+    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + offs.map(function (v) { return ('0000000000' + v).slice(-10) + ' 00000 n \n'; }).join('');
+    out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root ' + cat + ' 0 R /Info ' + info + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    var bytes = new Uint8Array(out.length);
+    for (var i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+    return new Blob([bytes], { type: 'application/pdf' });
+  }
+  function buildSecurityPdf(D) {
+    var W = 595, H = 842, M = 40, CW = W - 2 * M, pages = [], o = null, y = 0;
+    var groups = securityGroups(D).filter(function (g) { return g.kind === 'arr'; }), vis = visitorsOn(D), now = new Date();
+    var stamp = now.getDate() + ' ' + now.toLocaleDateString('en-GB', { month: 'short' }) + ' ' + now.getFullYear() + ', ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    function n2(v) { return String(Math.round(v * 100) / 100); }
+    function rgb(hex) { return [1, 3, 5].map(function (i) { return n2(parseInt(hex.substr(i, 2), 16) / 255); }).join(' '); }
+    function rect(x, yy, w, hh, hex) { o.push(rgb(hex) + ' rg ' + n2(x) + ' ' + n2(H - yy - hh) + ' ' + n2(w) + ' ' + n2(hh) + ' re f'); }
+    function text(str, x, yy, size, bold, hex, align) {
+      str = pdfSafe(str); var tw = textW(str, bold, size);
+      if (align === 'r') x -= tw;
+      o.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf ' + rgb(hex) + ' rg ' + n2(x) + ' ' + n2(H - yy) + ' Td (' + str.replace(/[\\()]/g, '\\$&') + ') Tj ET');
+    }
+    function page() {
+      o = []; pages.push(o); y = M;
+      text("Avalanche Officers' Mess, DGRE RDC Manali", M, y + 10, 10, true, '#13343B');
+      text('Printed ' + stamp, W - M, y + 10, 9, false, '#5A6C72', 'r');
+      y += 22;
+    }
+    function room(hh) { if (y + hh > H - M - 24) page(); }
+    function lines(str, x, size, bold, hex, maxW, lead) {
+      fitLines(str, bold, size, maxW, 12).forEach(function (ln) { room(lead); text(ln, x, y + size, size, bold, hex); y += lead; });
+    }
+    page();
+    var ad = 0, kd = 0, va = 0, vk = 0;
+    groups.forEach(function (g) { ad += g.r ? g.people.length : 1; kd += g.kids; });
+    vis.forEach(function (v) { va += v.people.length; vk += v.children || 0; });
+    function folk(a, k) { return a + (a === 1 ? ' adult' : ' adults') + (k ? ' and ' + k + (k === 1 ? ' child' : ' children') : ''); }
+    text('Arrivals for security', M, y + 20, 20, true, '#13343B'); y += 30;
+    text(long(D), M, y + 13, 13, true, '#C8962E'); y += 22;
+    lines('Guest rooms: ' + groups.length + (groups.length === 1 ? ' booking, ' : ' bookings, ') + folk(ad, kd) + '. Visitors to residents: ' + vis.length + (vis.length === 1 ? ' entry, ' : ' entries, ') + folk(va, vk) + '.', M, 10.5, false, '#5A6C72', CW, 15);
+    y += 6;
+    [['arr', 'Arriving at the guest rooms']].forEach(function (sec) {
+      var list = groups.filter(function (g) { return g.kind === sec[0]; });
+      room(40);
+      rect(M, y, CW, 22, sec[0] === 'arr' ? '#E3F2EC' : sec[0] === 'dep' ? '#ECEFF3' : '#FBF0D6');
+      text(sec[1] + ' (' + list.length + ')', M + 8, y + 15, 11.5, true, '#13343B'); y += 30;
+      if (!list.length) { lines('None.', M + 8, 10, false, '#5A6C72', CW, 16); y += 4; return; }
+      list.forEach(function (g) {
+        room(46);
+        var head = 'Room ' + g.rooms.join(', ') + '   ' + short(g.checkIn) + ' to ' + short(g.checkOut) + ' (' + nightsText(nights(g.checkIn, g.checkOut)) + ')';
+        text(head, M + 8, y + 11, 11, true, '#13343B');
+        var st = g.checkedOut ? 'Checked out ' + g.checkedOut.slice(11) : g.checkedIn ? 'Checked in ' + stamp2(g.checkedIn) : (sec[0] === 'arr' ? 'Expected' : '');
+        if (st) text(st, W - M, y + 11, 9.5, false, '#2A6638', 'r');
+        y += 18;
+        if (g.r) {
+          g.people.forEach(function (p, i) {
+            room(15);
+            text((i + 1) + '.', M + 12, y + 10, 10, false, '#13343B');
+            fitLines(p.name, true, 10, 215, 1).forEach(function (ln) { text(ln, M + 28, y + 10, 10, true, '#13343B'); });
+            text('Aadhaar ' + maskAadhaar(p.aadhaar), M + 250, y + 10, 10, false, '#13343B');
+            if (p.contact) text(fitLines(p.contact, false, 9.5, 110, 1)[0], W - M, y + 10, 9.5, false, '#5A6C72', 'r');
+            y += 15;
+          });
+          if (!g.people.length) lines(g.r.names || g.names.join(', '), M + 28, 10, true, '#13343B', CW - 30, 15);
+          if (g.kids) lines('+ ' + g.kids + (g.kids === 1 ? ' child' : ' children') + ' (up to 10 years)', M + 28, 9.5, false, '#5A6C72', CW - 30, 14);
+          var by = 'Applicant: ' + g.r.referredBy + (g.r.designation ? ', ' + g.r.designation : '') + (g.r.lab ? ', ' + g.r.lab : '') +
+            (g.r.pass ? '. Guest pass ' + g.r.pass + ', referred by ' + g.r.passRef : g.r.account ? '. Registered user ' + g.r.account : '');
+          lines(by, M + 28, 9, false, '#5A6C72', CW - 30, 13);
+        } else {
+          lines(g.names.join(', '), M + 28, 10, true, '#13343B', CW - 30, 15);
+          lines('Booked by the mess. No ID details on record.', M + 28, 9, false, '#5A6C72', CW - 30, 13);
+        }
+        y += 4; room(8);
+        rect(M, y, CW, 0.7, '#D3DEE2'); y += 10;
+      });
+      y += 6;
+    });
+    /* visitors to residents arriving that day */
+    room(40);
+    rect(M, y, CW, 22, '#E7EEF9');
+    text("Visitors to residents' rooms and quarters (" + vis.length + ')', M + 8, y + 15, 11.5, true, '#13343B'); y += 30;
+    if (!vis.length) lines('None.', M + 8, 10, false, '#5A6C72', CW, 16);
+    vis.forEach(function (v) {
+      room(46);
+      fitLines('To ' + v.host + ', ' + v.place, true, 11, CW - 120, 1).forEach(function (ln) { text(ln, M + 8, y + 11, 11, true, '#13343B'); });
+      if (v.vehicle) text('Vehicle ' + v.vehicle, W - M, y + 11, 9.5, false, '#2A6638', 'r');
+      y += 18;
+      v.people.forEach(function (p, i) {
+        room(15);
+        text((i + 1) + '.', M + 12, y + 10, 10, false, '#13343B');
+        fitLines(p.name, true, 10, 215, 1).forEach(function (ln) { text(ln, M + 28, y + 10, 10, true, '#13343B'); });
+        text('Aadhaar ' + maskAadhaar(p.aadhaar), M + 250, y + 10, 10, false, '#13343B');
+        if (p.contact) text(fitLines(p.contact, false, 9.5, 110, 1)[0], W - M, y + 10, 9.5, false, '#5A6C72', 'r');
+        y += 15;
+      });
+      if (v.children) lines('+ ' + v.children + (v.children === 1 ? ' child' : ' children') + ' (up to 10 years)', M + 28, 9.5, false, '#5A6C72', CW - 30, 14);
+      lines((v.till ? 'Staying till ' + short(v.till) + '. ' : 'Day visit. ') + (v.purpose ? 'Purpose: ' + v.purpose + '. ' : '') + (v.remarks ? v.remarks : ''), M + 28, 9, false, '#5A6C72', CW - 30, 13);
+      y += 4; room(8);
+      rect(M, y, CW, 0.7, '#D3DEE2'); y += 10;
+    });
+    var total = pages.length;
+    pages.forEach(function (pg, i) {
+      o = pg;
+      text('Aadhaar numbers are masked. Page ' + (i + 1) + ' of ' + total + '.', M, H - M + 14, 8.5, false, '#5A6C72');
+    });
+    return { blob: makePdf(pages.map(function (pg) { return pg.join('\n'); }), W, H, 'Guest list ' + D), name: 'Arrivals-' + D + '.pdf', groups: groups };
+  }
+  function stamp2(s) { var m = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)/.exec(String(s || '')); return m ? short(m[1]) + ', ' + m[2] : String(s || ''); }
+  function openSecurity() {
+    var mode = 'today', canShare = false;
+    try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'list.pdf', { type: 'application/pdf' })] })); } catch (e) {}
+    openSheet('<div class="sheet-head"><h2>Arrivals for security</h2><button class="close" aria-label="Close">' + X + '</button></div>' +
+      '<div class="chips" id="sec-chips" style="margin-top:0"><button data-m="today" aria-pressed="true">Today</button><button data-m="tomorrow" aria-pressed="false">Tomorrow</button><button data-m="pick" aria-pressed="false">Another day</button></div>' +
+      '<label class="f" id="sec-pick" hidden style="margin-bottom:12px">Date<input class="in" type="date" id="sec-date" value="' + addDays(today(), 2) + '"></label>' +
+      '<div class="stay idle" id="sec-sum" role="status"></div>' +
+      '<p class="small-note" style="margin-top:12px">A4 list of everyone arriving that day: guests at the guest rooms and visitors to residents. Names, rooms, dates, Aadhaar numbers masked (XXXX XXXX 1234), phone and vehicle.</p>' +
+      '<div class="actions single">' + (canShare ? '<button class="btn" id="sec-share">Share (WhatsApp)</button><button class="btn ghost" id="sec-down">Download PDF</button>' : '<button class="btn" id="sec-down">Download PDF</button>') + '</div>');
+    function day() { return mode === 'today' ? today() : mode === 'tomorrow' ? addDays(today(), 1) : $('sec-date').value; }
+    function sum() {
+      var D = day(), el = $('sec-sum'); if (!D) { el.className = 'stay idle'; el.textContent = 'Choose a date.'; return null; }
+      var a = securityGroups(D).filter(function (x) { return x.kind === 'arr'; }).length, vv = visitorsOn(D).length;
+      el.className = 'stay'; el.textContent = long(D) + ': ' + a + (a === 1 ? ' guest-room arrival, ' : ' guest-room arrivals, ') + vv + (vv === 1 ? ' visitor entry.' : ' visitor entries.');
+      return D;
+    }
+    $('sec-chips').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; mode = b.dataset.m;
+      Array.prototype.forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+      $('sec-pick').hidden = mode !== 'pick'; sum();
+    });
+    $('sec-date').addEventListener('change', sum);
+    sum();
+    $('sec-down').addEventListener('click', function () {
+      var D = sum(); if (!D) return;
+      var pdf = buildSecurityPdf(D), url = URL.createObjectURL(pdf.blob), a = document.createElement('a');
+      a.href = url; a.download = pdf.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000); toast('PDF downloaded');
+    });
+    if (canShare) $('sec-share').addEventListener('click', function () {
+      var D = sum(); if (!D) return;
+      var pdf = buildSecurityPdf(D);
+      navigator.share({ files: [new File([pdf.blob], pdf.name, { type: 'application/pdf' })], title: 'Guest list ' + long(D) }).catch(function (err) {
+        if (!err || err.name !== 'AbortError') toast('Sharing did not work here. Use Download instead.', true);
+      });
+    });
+  }
+
+
+
   /* ---------- undo: the last few moves, swaps, check-ins and check-outs, for 3 minutes ---------- */
   var UNDO = [], UNDO_MS = 180000;
   function snap(ids) {
@@ -3044,6 +3441,7 @@ html.no-sab{--sab:0px}
     S.token = readToken();
     route();
     getInfo().then(function (res) {
+      if (res.ok) showAllowed(res.allowed);
       var v = res.ok ? (res.version || 0) : 0;
       $('ver').textContent = 'Website version ' + WEBSITE_VERSION + '. Google script version ' + (res.ok ? (v || 'not known') : 'not reachable') + '.';
       if (res.error !== 'network' && v < NEEDS_SCRIPT) {
