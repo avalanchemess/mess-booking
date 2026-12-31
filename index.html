@@ -784,6 +784,31 @@ body.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 :root{--sab:env(safe-area-inset-bottom)}
 html.no-sab{--sab:0px}
 #bar-sub.saving{color:#FFE2B8}
+/* ===================== version 21: accounts, dashboard, guest passes ===================== */
+.staff-link{justify-self:center;margin-top:4px;font-size:14px;color:var(--mute)!important}
+.uform{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.uf-title{font-size:24px;font-weight:var(--head-w);letter-spacing:var(--head-ls);margin:0}
+.uform .small-note{margin:-6px 2px 0}
+.uform .link{justify-self:center}
+.code-in{font-size:24px;letter-spacing:.3em;text-align:center;font-weight:700}
+.pw-show{position:absolute;right:6px;top:6px;bottom:6px;border:0;background:transparent;color:var(--link);font-weight:600;padding:0 12px;border-radius:8px}
+#user{min-height:100%}
+#user main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+.dash-hello{background:var(--grad);color:#fff;border-radius:var(--r-l);padding:18px 18px 16px;box-shadow:0 12px 24px -14px rgba(59,91,219,.7)}
+.dash-hello p{opacity:.85;font-size:14px}
+.dash-hello h2{font-size:24px;font-weight:var(--head-w);letter-spacing:-.01em;margin:2px 0 2px}
+.dash-hello small{display:block;color:rgba(255,255,255,.85);font-size:13.5px}
+.dash-book{width:100%;margin-top:14px;background:#fff!important;color:#1A1F36!important;box-shadow:none!important}
+.dash-h{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:22px 4px 8px}
+.dash-card{background:var(--surface);border-radius:var(--r-l);box-shadow:var(--card-shadow);padding:12px 16px}
+.dash-card p{margin:6px 0;font-size:15px}
+.dl-list{margin:0;padding:0 0 0 18px;display:grid;gap:6px;font-size:15px;line-height:1.4}
+.dash-guide{display:grid;place-items:center;margin-top:18px;text-decoration:none}
+.pass-code{margin:8px 0 10px;text-align:center;font-size:36px;font-weight:800;letter-spacing:.12em;padding:18px;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--in)}
+.tabs{grid-template-columns:repeat(4,1fr)}
+.ref-code{flex:none;font-weight:800;letter-spacing:.08em;font-size:14px;padding:5px 10px;border-radius:9px;background:var(--press);color:var(--ink)}
+.spam{font-weight:700;color:var(--ink)}
+#u-msg h2{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -820,18 +845,84 @@ html.no-sab{--sab:0px}
           <li id="fl-2"><i></i>Loading Google sign-in</li>
         </ol>
         <p class="ld-slow" id="fl-slow" hidden>The first visit of the day can take up to 20 seconds. Please keep this page open.</p>
-        <div class="ld-fail" id="fl-fail" hidden><p class="error" id="fl-why"></p><button class="btn" id="fl-retry" type="button">Try again</button><button class="link" id="fl-admin" type="button">Mess staff: sign in</button></div>
+        <div class="ld-fail" id="fl-fail" hidden><p class="error" id="fl-why"></p><button class="btn" id="fl-retry" type="button">Try again</button><button class="link" id="fl-admin" type="button">Admin login</button></div>
       </div>
       <div class="choose" id="choose" hidden>
         <button class="choice main" id="go-request" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg>
-          <span><b>Booking Request</b><small>Ask the mess for a room for your guests</small></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l4-4-4-4"/><path d="M14 12H4"/></svg>
+          <span><b>Sign in</b><small>Request a room and see your bookings</small></span>
         </button>
-        <button class="choice" id="go-admin" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <span><b>Admin</b><small>Mess staff sign in with the password</small></span>
+        <button class="choice" id="go-register" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1.6 0 3 .3 4.2.9M18 14v6M15 17h6"/></svg>
+          <span><b>Register</b><small>First time here? Use your gov.in email</small></span>
         </button>
+        <button class="choice" id="go-pass" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M10 7v10" stroke-dasharray="2 2"/></svg>
+          <span><b>I have a guest pass</b><small>A one-time code given by the mess</small></span>
+        </button>
+        <button class="link staff-link" id="go-admin" type="button">Admin login</button>
       </div>
+
+      <form id="u-signin" class="uform" autocomplete="on" hidden novalidate>
+        <button class="back-link" data-back type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
+        <h2 class="uf-title">Sign in</h2>
+        <label class="f">Email<input class="in" id="us-email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" maxlength="120"></label>
+        <label class="f">Password<span class="pw-wrap"><input class="in" id="us-pw" type="password" autocomplete="current-password" maxlength="100"><button type="button" class="pw-show" data-for="us-pw">Show</button></span></label>
+        <label class="check"><input type="checkbox" id="us-keep" checked> Keep me signed in on this device</label>
+        <div class="error" id="us-error" role="alert"></div>
+        <button class="btn" id="us-btn" type="submit">Sign in</button>
+        <button class="link" id="us-forgot" type="button">Forgot password?</button>
+      </form>
+
+      <form id="u-register" class="uform" autocomplete="on" hidden novalidate>
+        <button class="back-link" data-back type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
+        <h2 class="uf-title">Register</h2>
+        <p class="small-note">Once the mess approves you, you can sign in and request rooms at any time.</p>
+        <label class="f">Official email<input class="in" id="ur-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120" placeholder="name@….gov.in"></label>
+        <label class="f">Password <small>(at least 8 characters, with a number)</small><span class="pw-wrap"><input class="in" id="ur-pw" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="pw-show" data-for="ur-pw">Show</button></span></label>
+        <label class="f">Name<input class="in" id="ur-name" autocomplete="name" maxlength="120"></label>
+        <label class="f">Rank or designation<input class="in" id="ur-desig" maxlength="120"></label>
+        <label class="f">Lab or office<input class="in" id="ur-lab" maxlength="160"></label>
+        <label class="f">Mobile number<input class="in" id="ur-mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="40"></label>
+        <fieldset class="pick"><legend>Working or retired</legend><div class="opts">
+          <label class="opt"><input type="radio" name="ur-status" value="Working"><span>Working</span></label>
+          <label class="opt"><input type="radio" name="ur-status" value="Retired"><span>Retired</span></label>
+        </div></fieldset>
+        <div class="error" id="ur-error" role="alert"></div>
+        <button class="btn" id="ur-btn" type="submit">Register</button>
+      </form>
+
+      <form id="u-code" class="uform" hidden novalidate>
+        <h2 class="uf-title">Check your email</h2>
+        <p class="small-note" id="uc-note"></p>
+        <label class="f">6-digit code<input class="in code-in" id="uc-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+        <label class="f" id="uc-pw-wrap" hidden>New password <small>(at least 8 characters, with a number)</small><span class="pw-wrap"><input class="in" id="uc-pw" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="pw-show" data-for="uc-pw">Show</button></span></label>
+        <div class="error" id="uc-error" role="alert"></div>
+        <button class="btn" id="uc-btn" type="submit">Confirm</button>
+        <button class="link" id="uc-again" type="button">Send the code again</button>
+        <button class="link" data-back type="button">Start again</button>
+      </form>
+
+      <form id="u-forgot" class="uform" hidden novalidate>
+        <button class="back-link" data-back type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
+        <h2 class="uf-title">Forgot password</h2>
+        <p class="small-note">We will email a code to set a new password.</p>
+        <label class="f">Email<input class="in" id="uf-email" type="email" inputmode="email" autocapitalize="off" maxlength="120"></label>
+        <div class="error" id="uf-error" role="alert"></div>
+        <button class="btn" id="uf-btn" type="submit">Email me a code</button>
+      </form>
+
+      <form id="u-pass" class="uform" hidden novalidate>
+        <button class="back-link" data-back type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
+        <h2 class="uf-title">Guest pass</h2>
+        <p class="small-note">Type the code the mess gave you. It works for one request.</p>
+        <label class="f">Guest pass<input class="in code-in" id="up-code" autocapitalize="characters" autocomplete="off" maxlength="12" placeholder="ABCD-1234"></label>
+        <div class="error" id="up-error" role="alert"></div>
+        <button class="btn" id="up-btn" type="submit">Continue</button>
+      </form>
+
+      <div class="done-card uform" id="u-msg" hidden></div>
+
       <form id="login-form" autocomplete="off" hidden>
         <button class="back-link" id="admin-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
         <label class="f">Admin password
@@ -845,7 +936,7 @@ html.no-sab{--sab:0px}
         <button class="btn" id="login-btn" type="submit">Sign in</button>
       </form>
       <div class="notice" id="old-script" hidden></div>
-      <p class="ver" id="ver">Website version 19</p>
+      <p class="ver" id="ver">Website version 21</p>
     </div>
   </div>
 </div>
@@ -891,9 +982,10 @@ html.no-sab{--sab:0px}
         <form id="req-form" novalidate autocomplete="off">
           <h3 class="sec">Particulars of the applicant</h3>
           <label class="f">Name of applicant<input class="in" id="r-ref" maxlength="120" required></label>
-          <label class="f">Designation<input class="in" id="r-desig" maxlength="120" required></label>
+          <label class="f"><span>Designation <small class="opt-guest" hidden>(optional)</small></span><input class="in" id="r-desig" maxlength="120" required></label>
           <label class="f">Mobile number<input class="in" id="r-myphone" type="tel" inputmode="tel" maxlength="40" required></label>
-          <label class="f">Name of the lab or establishment<input class="in" id="r-lab" maxlength="160" required></label>
+          <label class="f" id="r-email-wrap" hidden><span>Email for the confirmation <small>(optional)</small></span><input class="in" id="r-email" type="email" inputmode="email" autocapitalize="off" maxlength="120"></label>
+          <label class="f"><span>Name of the lab or establishment <small class="opt-guest" hidden>(optional)</small></span><input class="in" id="r-lab" maxlength="160" required></label>
           <fieldset class="pick"><legend>Working or retired</legend><div class="opts">
             <label class="opt"><input type="radio" name="r-status" value="Working"><span>Working</span></label>
             <label class="opt"><input type="radio" name="r-status" value="Retired"><span>Retired</span></label>
@@ -941,6 +1033,16 @@ html.no-sab{--sab:0px}
   </main>
 </div>
 
+<!-- ============ Signed-in user: dashboard ============ -->
+<div id="user" hidden>
+  <header class="bar">
+    <h1>Avalanche Officers' Mess<span id="u-sub">Booking Portal</span></h1>
+    <button class="icon-btn" id="u-refresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></button>
+    <button class="icon-btn" id="u-out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></svg></button>
+  </header>
+  <main id="u-main"></main>
+</div>
+
 <!-- ============ App ============ -->
 <div id="app" hidden>
   <header class="bar">
@@ -956,6 +1058,7 @@ html.no-sab{--sab:0px}
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" data-view="chart" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>Chart</button>
     <button role="tab" data-view="today" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>Today</button>
+    <button role="tab" data-view="people" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6"/></svg>People<span class="badge" id="ppl-badge" hidden></span></button>
     <button role="tab" data-view="req" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13 6.5 5h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1 2.5h5l1-2.5H20"/></svg>Requests<span class="badge" id="req-badge" hidden></span></button>
   </nav>
 
@@ -973,6 +1076,17 @@ html.no-sab{--sab:0px}
     </section>
 
     <section id="v-today" class="narrow" hidden></section>
+
+    <section id="v-people" class="narrow" hidden>
+      <div class="view-head"><h2>People</h2><p id="ppl-count"></p></div>
+      <div class="chips" id="pchips">
+        <button data-f="Pending" aria-pressed="true">Waiting</button>
+        <button data-f="Approved" aria-pressed="false">Approved</button>
+        <button data-f="Blocked" aria-pressed="false">Blocked</button>
+        <button data-f="passes" aria-pressed="false">Passes</button>
+      </div>
+      <div id="ppl-box"></div>
+    </section>
 
     <section id="v-req" class="narrow" hidden>
       <div class="view-head"><h2>Booking requests</h2><p id="req-count"></p></div>
@@ -1003,7 +1117,7 @@ html.no-sab{--sab:0px}
 (function () {
   'use strict';
 
-  var WEBSITE_VERSION = 19, NEEDS_SCRIPT = 14;          // shown on the front page so it is easy to see what is live
+  var WEBSITE_VERSION = 21, NEEDS_SCRIPT = 15;          // shown on the front page so it is easy to see what is live
   var API = (window.BOOKING_API_URL || '').trim();
   var CONNECTED = /^https:\/\/|^\/|^http:\/\/localhost/.test(API);
   var KEY = 'aom-booking-token';
@@ -1083,6 +1197,8 @@ html.no-sab{--sab:0px}
         if (res.bookings) { S.bookings = res.bookings; S.loadedAt = Date.now(); }
         if (res.bookings) setTimeout(keep, 0);
         if (res.requests) { S.requests = res.requests; updateBadge(); }
+        if (res.people) S.people = res.people;
+        if (res.passes) S.passes = res.passes;
         var inThis = (body.ops || []).map(function (o) { return o.opId; });
         if (res.bookings || res.requests) OUT.forEach(function (op) { if (inThis.indexOf(op.opId) === -1) applyOp(op); });
         return res;
@@ -1203,21 +1319,33 @@ html.no-sab{--sab:0px}
 
   /* ---------- sign in / out ---------- */
   function screen(name) {
-    $('login').hidden = name !== 'login'; $('request').hidden = name !== 'request'; $('app').hidden = name !== 'app';
+    $('login').hidden = name !== 'login'; $('request').hidden = name !== 'request'; $('app').hidden = name !== 'app'; $('user').hidden = name !== 'user';
     window.scrollTo(0, 0);
   }
-  function showAdminForm(on) {
-    $('choose').hidden = on || !frontDone; $('front-loading').hidden = on || frontDone; $('login-form').hidden = !on;
-    if (on) $('pw').focus();
+  /* the front card shows one thing at a time: the choices, a form, or a message */
+  var PANELS = ['choose', 'login-form', 'u-signin', 'u-register', 'u-code', 'u-forgot', 'u-pass', 'u-msg'];
+  function panel(name) {
+    if (name !== 'choose' && name !== 'front-loading') { frontDone = true; frontBusy = false; $('front-loading').hidden = true; }
+    PANELS.forEach(function (id) { $(id).hidden = id !== name; });
+    if (name === 'choose') { $('front-loading').hidden = !!frontDone; $('choose').hidden = !frontDone; }
+    var first = $(name) && $(name).querySelector('input:not([type=checkbox]):not([type=radio])');
+    if (first && name !== 'choose' && window.innerWidth > 700) first.focus();
+    window.scrollTo(0, 0);
   }
+  function showAdminForm(on) { panel(on ? 'login-form' : 'choose'); if (on) $('pw').focus(); }
   function route() {
     closeSheet();
-    if (location.hash === '#request') { screen('request'); openRequestScreen(); }
+    var hs = location.hash;
+    if (hs === '#request' && (U.token || PASS.code)) { screen('request'); openRequestScreen(); }
+    else if (hs === '#me' && U.token) { screen('user'); openDashboard(); }
     else if (S.inApp) { screen('app'); go(S.view); }
+    else if (U.token) { location.replace('#me'); }
     else { screen('login'); startFront(); }
   }
   window.addEventListener('hashchange', route);
-  $('go-request').addEventListener('click', function () { location.hash = 'request'; });
+  $('go-request').addEventListener('click', function () { panel('u-signin'); });
+  $('go-register').addEventListener('click', function () { panel('u-register'); });
+  $('go-pass').addEventListener('click', function () { panel('u-pass'); });
   $('go-admin').addEventListener('click', function () { showAdminForm(true); });
   $('admin-back').addEventListener('click', function () { $('login-error').textContent = ''; showAdminForm(false); });
 
@@ -1269,7 +1397,7 @@ html.no-sab{--sab:0px}
   /* ---------- navigation ---------- */
   function go(view) {
     S.view = view;
-    ['chart', 'today', 'req'].forEach(function (v) { $('v-' + v).hidden = v !== view; });
+    ['chart', 'today', 'people', 'req'].forEach(function (v) { $('v-' + v).hidden = v !== view; });
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
       b.setAttribute('aria-selected', b.dataset.view === view ? 'true' : 'false');
     });
@@ -1283,6 +1411,7 @@ html.no-sab{--sab:0px}
     if (S.view === 'chart') renderChart(fresh);
     if (S.view === 'today') renderToday(fresh);
     if (S.view === 'req') renderReq();
+    if (S.view === 'people') renderPeople();
     updateBadge();
     syncLine();
   }
@@ -1942,6 +2071,277 @@ html.no-sab{--sab:0px}
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && DRAG.on) dragReset(); });
   })();
 
+
+  /* ---------- registered users: sign in, register, codes, dashboard ---------- */
+  var UKEY = 'aom-user', PKEY = 'aom-pass';
+  var U = { token: '', user: null, dash: null, requests: [] }, PASS = {};
+  try { U.token = localStorage.getItem(UKEY) || sessionStorage.getItem(UKEY) || ''; } catch (e) {}
+  try { PASS = JSON.parse(sessionStorage.getItem(PKEY) || '{}') || {}; } catch (e) { PASS = {}; }
+  function pub(action, data) {                     // requests that do not need the mess password
+    return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action }, data || {})) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, error: 'network', message: 'No connection. Check the internet and try again.' }; });
+  }
+  function busy(btn, on, label) { btn.disabled = on; if (on) { btn.dataset.l = btn.textContent; btn.textContent = label || 'Please wait…'; } else btn.textContent = btn.dataset.l || btn.textContent; }
+  function keepUser(token, keepLong) {
+    U.token = token;
+    try { localStorage.removeItem(UKEY); sessionStorage.removeItem(UKEY); (keepLong ? localStorage : sessionStorage).setItem(UKEY, token); } catch (e) {}
+  }
+  function userOut(message) {
+    U = { token: '', user: null, dash: null, requests: [] };
+    try { localStorage.removeItem(UKEY); sessionStorage.removeItem(UKEY); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    screen('login'); startFront(); panel('u-signin');
+    $('us-error').textContent = message || '';
+  }
+  function useMe(res) { U.user = res.user; U.dash = res.dash; U.requests = res.requests || []; if (res.maxNights) G.maxNights = res.maxNights; }
+  function message(title, text, button, then) {
+    $('u-msg').innerHTML = '<h2>' + esc(title) + '</h2><p>' + text + '</p>' + (button ? '<div class="actions single" style="margin-top:18px"><button class="btn" id="um-go" type="button">' + esc(button) + '</button></div>' : '');
+    panel('u-msg');
+    if (button) $('um-go').addEventListener('click', then);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function (b) { b.addEventListener('click', function () { panel('choose'); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.pw-show'), function (b) {
+    b.addEventListener('click', function () { var i = $(b.dataset.for), on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; });
+  });
+
+  /* sign in */
+  $('u-signin').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('us-email').value.trim(), pw = $('us-pw').value, err = $('us-error'), btn = $('us-btn');
+    if (!email || !pw) { err.textContent = 'Enter your email and password.'; return; }
+    err.textContent = ''; busy(btn, true, 'Signing in…');
+    pub('signin', { email: email, password: pw }).then(function (res) {
+      busy(btn, false);
+      if (res.ok) { keepUser(res.utoken, $('us-keep').checked); useMe(res); $('us-pw').value = ''; location.hash = 'me'; return; }
+      if (res.error === 'unverified') { CODE = { email: email.toLowerCase(), purpose: 'join' }; showCode(); }
+      err.textContent = res.message || 'Could not sign in.';
+    });
+  });
+  $('us-forgot').addEventListener('click', function () { $('uf-email').value = $('us-email').value; panel('u-forgot'); });
+
+  /* register */
+  $('u-register').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('ur-error'), btn = $('ur-btn'), st = document.querySelector('input[name="ur-status"]:checked');
+    var d = { email: $('ur-email').value.trim().toLowerCase(), password: $('ur-pw').value, name: $('ur-name').value.trim(), designation: $('ur-desig').value.trim(),
+      lab: $('ur-lab').value.trim(), mobile: $('ur-mobile').value.trim(), workStatus: st ? st.value : '' };
+    function need(id, msg) { err.textContent = msg; var el = $(id); if (el) el.focus(); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return need('ur-email', 'Enter your official email address.');
+    if (!/(^|[@.])gov\.in$/.test(d.email.split('@')[1] || '')) return need('ur-email', 'Register with your official email address ending in gov.in.');
+    if (d.password.length < 8 || !/[A-Za-z]/.test(d.password) || !/[0-9]/.test(d.password)) return need('ur-pw', 'Use at least 8 characters for the password, with letters and a number.');
+    if (!d.name) return need('ur-name', 'Enter your name.');
+    if (!d.designation) return need('ur-desig', 'Enter your rank or designation.');
+    if (!d.lab) return need('ur-lab', 'Enter your lab or office.');
+    if (d.mobile.replace(/\D/g, '').length < 7) return need('ur-mobile', 'Enter your mobile number.');
+    if (!d.workStatus) return need(null, 'Choose Working or Retired.');
+    err.textContent = ''; busy(btn, true, 'Sending the code…');
+    pub('register', d).then(function (res) {
+      busy(btn, false);
+      if (res.ok) { CODE = { email: d.email, purpose: 'join' }; showCode(); return; }
+      err.textContent = res.message || 'Could not register.';
+    });
+  });
+
+  /* the emailed code: to finish registering, or to set a new password */
+  var CODE = {};
+  function showCode() {
+    $('uc-note').innerHTML = 'We emailed a 6-digit code to <b>' + esc(CODE.email) + '</b>. It works for 20 minutes.<br><span class="spam">Please check your spam or junk folder as well.</span>';
+    $('uc-code').value = ''; $('uc-pw').value = ''; $('uc-error').textContent = '';
+    $('uc-pw-wrap').hidden = CODE.purpose !== 'reset';
+    $('uc-btn').textContent = CODE.purpose === 'reset' ? 'Set new password' : 'Confirm';
+    panel('u-code');
+  }
+  $('u-code').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = $('uc-code').value.replace(/\D/g, ''), err = $('uc-error'), btn = $('uc-btn');
+    if (code.length !== 6) { err.textContent = 'Type the 6-digit code from the email.'; return; }
+    var reset = CODE.purpose === 'reset', pw = $('uc-pw').value;
+    if (reset && (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw))) { err.textContent = 'Use at least 8 characters for the new password, with letters and a number.'; return; }
+    err.textContent = ''; busy(btn, true);
+    pub(reset ? 'reset' : 'verify', reset ? { email: CODE.email, code: code, password: pw } : { email: CODE.email, code: code }).then(function (res) {
+      busy(btn, false);
+      if (!res.ok) { err.textContent = res.message || 'That did not work.'; return; }
+      if (reset && res.status === 'Approved') message('Password changed', 'Sign in with your new password.', 'Sign in', function () { $('us-email').value = CODE.email; panel('u-signin'); });
+      else message('Registration sent', 'Thank you. Your email is confirmed and the mess has your registration. You will get an email at <b>' + esc(CODE.email) + '</b> once it is approved. Then you can sign in and request rooms.', 'Back to start', function () { panel('choose'); });
+    });
+  });
+  $('uc-again').addEventListener('click', function () {
+    var b = this; busy(b, true, 'Sending…');
+    (CODE.purpose === 'reset' ? pub('forgot', { email: CODE.email }) : pub('verify', { email: CODE.email, resend: true })).then(function (res) {
+      busy(b, false); $('uc-error').textContent = res.ok ? 'A new code is on its way. Please check your spam or junk folder as well.' : (res.message || 'Could not send.');
+    });
+  });
+
+  /* forgot password */
+  $('u-forgot').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('uf-email').value.trim().toLowerCase(), btn = $('uf-btn');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('uf-error').textContent = 'Enter your email address.'; return; }
+    busy(btn, true, 'Sending…');
+    pub('forgot', { email: email }).then(function (res) {
+      busy(btn, false);
+      if (!res.ok) { $('uf-error').textContent = res.message || 'Could not send.'; return; }
+      CODE = { email: email, purpose: 'reset' }; showCode();
+      $('uc-note').innerHTML = 'If <b>' + esc(email) + '</b> is registered, a 6-digit code is on its way. It works for 20 minutes.<br><span class="spam">Please check your spam or junk folder as well.</span>';
+    });
+  });
+
+  /* guest pass */
+  $('u-pass').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = $('up-code').value, err = $('up-error'), btn = $('up-btn');
+    if (code.replace(/[^A-Za-z0-9]/g, '').length !== 8) { err.textContent = 'A guest pass has 8 letters and numbers, like ABCD-1234.'; return; }
+    err.textContent = ''; busy(btn, true, 'Checking…');
+    pub('passcheck', { pass: code }).then(function (res) {
+      busy(btn, false);
+      if (!res.ok) { err.textContent = res.message || 'That pass did not work.'; return; }
+      PASS = { code: res.code, referredBy: res.referredBy, guestName: res.guestName, validTill: res.validTill };
+      if (res.maxNights) G.maxNights = res.maxNights;
+      try { sessionStorage.setItem(PKEY, JSON.stringify(PASS)); } catch (e2) {}
+      $('up-code').value = ''; location.hash = 'request';
+    });
+  });
+
+  /* the dashboard */
+  function li(list) { return '<ul class="dl-list">' + (list || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
+  function drawDashboard() {
+    var u = U.user || {}, d = U.dash || {}, m = $('u-main');
+    $('u-sub').textContent = u.name ? 'Signed in as ' + u.name : 'Booking Portal';
+    if (!U.user) { m.innerHTML = '<div class="loader-card"><h2>Loading…</h2></div>'; return; }
+    var reqs = U.requests.length ? '<div class="rows">' + U.requests.map(function (r) {
+      return '<div class="row"><span class="mid"><b>' + stayDates(r.checkIn, r.checkOut) + '</b><small>' + nightsText(nights(r.checkIn, r.checkOut)) + ', ' + r.guests + (r.guests === 1 ? ' guest' : ' guests') +
+        '</small></span><span class="ref-code">' + esc(r.ref) + '</span></div>';
+    }).join('') + '</div>' : '<div class="rows"><p class="empty">No bookings yet.</p></div>';
+    m.innerHTML = '<div class="dash-hello"><p>Welcome,</p><h2>' + esc(u.name) + '</h2><small>' + esc([u.designation, u.lab].filter(Boolean).join(', ')) + '</small>' +
+      '<button class="btn dash-book" id="u-book" type="button">Request a booking</button></div>' +
+      '<h3 class="dash-h">My bookings</h3>' + reqs +
+      (d.timings && d.timings.length ? '<h3 class="dash-h">Timings</h3><div class="dash-card">' + li(d.timings) + '</div>' : '') +
+      (d.rules && d.rules.length ? '<h3 class="dash-h">Mess rules</h3><div class="dash-card">' + li(d.rules) + '</div>' : '') +
+      (d.charges && d.charges.length ? '<h3 class="dash-h">Food charges</h3><div class="dash-card">' + li(d.charges) + '</div>' : '') +
+      '<h3 class="dash-h">Contact</h3><div class="dash-card">' +
+      (d.havName || d.havPhone ? '<p>Mess Havaldar ' + esc(d.havName || '') + (d.havPhone ? ' <a class="call" href="tel:' + esc(String(d.havPhone).replace(/[^+\d]/g, '')) + '">' + esc(d.havPhone) + '</a>' : '') + '</p>' : '') +
+      (d.messEmail ? '<p>Email <a class="call" href="mailto:' + esc(d.messEmail) + '">' + esc(d.messEmail) + '</a></p>' : '') + '</div>' +
+      (d.welcome ? '<a class="btn ghost dash-guide" href="' + esc(d.welcome) + '" target="_blank" rel="noopener">Guest guide: map and places to see</a>' : '');
+    $('u-book').addEventListener('click', function () { PASS = {}; try { sessionStorage.removeItem(PKEY); } catch (e) {} location.hash = 'request'; });
+  }
+  function openDashboard() {
+    drawDashboard();
+    pub('me', { utoken: U.token }).then(function (res) {
+      if (res.ok) { useMe(res); if (location.hash === '#me') drawDashboard(); return; }
+      if (res.error === 'usignin') { userOut('Please sign in again.'); return; }
+      if (!U.user) $('u-main').innerHTML = '<div class="loader-card"><h2>Could not load</h2><p class="error">' + esc(res.message || '') + '</p></div>';
+    });
+  }
+  $('u-refresh').addEventListener('click', openDashboard);
+  $('u-out').addEventListener('click', function () { userOut(''); panel('choose'); });
+
+  /* ---------- admin: people and guest passes ---------- */
+  S.people = []; S.passes = []; S.pfilter = 'Pending';
+  function renderPeople() {
+    var box = $('ppl-box');
+    if (S.pfilter === 'passes') {
+      var ps = (S.passes || []).slice().sort(function (a, b) { return a.issued < b.issued ? 1 : -1; });
+      var tag = { Active: 'free', Used: 'soon', Expired: 'done', Cancelled: 'done' };
+      $('ppl-count').textContent = ps.filter(function (x) { return x.status === 'Active'; }).length + ' active';
+      box.innerHTML = '<div class="actions single" style="margin-bottom:12px"><button class="btn" id="pass-new" type="button">Issue a guest pass</button></div><div class="rows">' + (ps.length ? ps.map(function (x) {
+        return '<button class="row" data-pass="' + esc(x.code) + '"><span class="mid"><b>' + esc(x.code) + (x.guestName ? ', ' + esc(x.guestName) : '') + '</b><small>Referred by ' + esc(x.referredBy) +
+          (x.status === 'Active' ? '. Valid till ' + short(x.validTill) : x.usedOn ? '. Used ' + esc(x.usedOn) : '') + '</small></span><span class="tag ' + (tag[x.status] || 'done') + '">' + x.status + '</span></button>';
+      }).join('') : '<p class="empty">No guest passes yet.</p>') + '</div>';
+      $('pass-new').addEventListener('click', openIssue);
+      return;
+    }
+    var list = (S.people || []).filter(function (u) { return u.status === S.pfilter; }).sort(function (a, b) { return a.registered < b.registered ? 1 : -1; });
+    $('ppl-count').textContent = list.length + (list.length === 1 ? ' person' : ' people');
+    var none = { Pending: 'Nobody is waiting. New registrations appear here.', Approved: 'Nobody approved yet.', Blocked: 'Nobody is blocked.' }[S.pfilter];
+    box.innerHTML = '<div class="rows">' + (list.length ? list.map(function (u) {
+      return '<button class="row" data-email="' + esc(u.email) + '"><span class="mid"><b>' + esc(u.name) + '</b><small>' + esc([u.designation, u.lab].filter(Boolean).join(', ')) + '</small><small>' + esc(u.email) + '</small></span>' +
+        (u.status === 'Pending' ? '<span class="tag brass">Waiting</span>' : '') + '</button>';
+    }).join('') : '<p class="empty">' + none + '</p>') + '</div>';
+  }
+  $('pchips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    S.pfilter = b.dataset.f;
+    Array.prototype.forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+    renderPeople();
+  });
+  $('ppl-box').addEventListener('click', function (e) {
+    var r = e.target.closest('.row'); if (!r) return;
+    if (r.dataset.email) openPerson(r.dataset.email);
+    if (r.dataset.pass) openPass(r.dataset.pass);
+  });
+  function openPerson(email) {
+    var u = (S.people || []).filter(function (x) { return x.email === email; })[0]; if (!u) return;
+    var acts = u.status === 'Pending' ? '<div class="actions"><button class="btn danger" data-op="block">Reject</button><button class="btn" data-op="approve">Approve</button></div>'
+      : u.status === 'Approved' ? '<div class="actions single"><button class="btn danger" data-op="block">Block this person</button></div>'
+      : '<div class="actions single"><button class="btn" data-op="unblock">Unblock</button></div>';
+    openSheet('<div class="sheet-head"><h2>' + esc(u.name) + '</h2><button class="close" aria-label="Close">' + X + '</button></div><dl class="facts">' +
+      '<div><dt>Rank / designation</dt><dd class="plain">' + esc(u.designation) + '</dd></div>' +
+      '<div><dt>Lab / office</dt><dd class="plain">' + esc(u.lab) + (u.workStatus ? ' (' + esc(u.workStatus) + ')' : '') + '</dd></div>' +
+      '<div><dt>Email</dt><dd class="plain">' + esc(u.email) + ' <span class="tag free" style="margin-left:6px">Confirmed</span></dd></div>' +
+      '<div><dt>Mobile</dt><dd class="plain"><a class="call" style="margin:0" href="tel:' + esc(u.mobile.replace(/[^+\d]/g, '')) + '">' + esc(u.mobile) + '</a></dd></div>' +
+      '<div><dt>Registered</dt><dd class="plain">' + esc(u.registered) + '</dd></div>' +
+      (u.lastSignIn ? '<div><dt>Last sign-in</dt><dd class="plain">' + esc(u.lastSignIn) + '</dd></div>' : '') +
+      '<div><dt>Status</dt><dd class="plain">' + ({ Pending: 'Waiting for approval', Approved: 'Approved', Blocked: 'Blocked' }[u.status]) + (u.decided ? ', ' + esc(u.decided) : '') + '</dd></div></dl>' +
+      (u.status === 'Pending' ? '<p class="small-note">Approving emails ' + esc(u.email) + ' so they can sign in.</p>' : '') + acts);
+    Array.prototype.forEach.call($('sheet').querySelectorAll('[data-op]'), function (b) {
+      b.addEventListener('click', function () {
+        if (b.classList.contains('danger') && !b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to ' + b.textContent.toLowerCase().replace(' this person', ''); return; }
+        busy(b, true, 'Saving…');
+        api('person', { email: u.email, op: b.dataset.op, portal: location.origin + location.pathname }).then(function (res) {
+          if (res.ok) { closeSheet(); render(); toast({ approve: u.name + ' approved' + (res.emailed ? ' and emailed' : ''), block: u.name + (u.status === 'Pending' ? ' rejected' : ' blocked'), unblock: u.name + ' can sign in again' }[b.dataset.op]); return; }
+          busy(b, false); if (res.error !== 'auth') toast(res.message || 'Could not save.', true);
+        });
+      });
+    });
+  }
+  function openIssue() {
+    openSheet('<div class="sheet-head"><h2>Issue a guest pass</h2><button class="close" aria-label="Close">' + X + '</button></div>' +
+      '<form id="pf" novalidate><label class="f">Referred by<input class="in" id="pf-ref" maxlength="160" placeholder="Name, rank and office of the person vouching"></label>' +
+      '<label class="f"><span>Guest name <small>(optional)</small></span><input class="in" id="pf-guest" maxlength="160"></label>' +
+      '<label class="f">Valid for<select class="in" id="pf-days"><option value="7">7 days</option><option value="15">15 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></label>' +
+      '<p class="small-note">The pass works for one booking request. The request will show who referred the guest.</p>' +
+      '<div class="actions single"><button class="btn" id="pf-go" type="submit">Issue pass</button></div></form>');
+    $('pf').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ref = $('pf-ref').value.trim(); if (!ref) { toast('Enter who referred the guest.', true); $('pf-ref').focus(); return; }
+      var b = $('pf-go'); busy(b, true, 'Issuing…');
+      api('passissue', { referredBy: ref, guestName: $('pf-guest').value.trim(), days: +$('pf-days').value }).then(function (res) {
+        if (!res.ok) { busy(b, false); if (res.error !== 'auth') toast(res.message || 'Could not issue.', true); return; }
+        showIssued(res.code, res.validTill, ref, $('pf-guest').value.trim());
+      });
+    });
+  }
+  function showIssued(code, till, ref, guest) {
+    var link = location.origin + location.pathname;
+    var text = "Guest pass for the Avalanche Officers' Mess booking portal: " + code + "\nOpen " + link + " and tap 'I have a guest pass'.\nIt works for one request, until " + long(till) + '.';
+    render();
+    openSheet('<div class="sheet-head"><h2>Guest pass issued</h2><button class="close" aria-label="Close">' + X + '</button></div>' +
+      '<div class="pass-code">' + esc(code) + '</div><p class="small-note" style="text-align:center">' + (guest ? esc(guest) + ', ' : '') + 'referred by ' + esc(ref) + '. One request, until ' + long(till) + '.</p>' +
+      '<div class="actions"><button class="btn ghost" id="ps-copy" type="button">Copy message</button><a class="btn" id="ps-wa" href="https://wa.me/?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">WhatsApp</a></div>');
+    $('ps-copy').addEventListener('click', function () {
+      try { navigator.clipboard.writeText(text).then(function () { toast('Copied'); }, function () { toast(code, false); }); } catch (e) { toast(code); }
+    });
+  }
+  function openPass(code) {
+    var x = (S.passes || []).filter(function (p) { return p.code === code; })[0]; if (!x) return;
+    openSheet('<div class="sheet-head"><h2>Guest pass ' + esc(x.code) + '</h2><button class="close" aria-label="Close">' + X + '</button></div><dl class="facts">' +
+      '<div><dt>Referred by</dt><dd class="plain">' + esc(x.referredBy) + '</dd></div>' + (x.guestName ? '<div><dt>Guest</dt><dd class="plain">' + esc(x.guestName) + '</dd></div>' : '') +
+      '<div><dt>Issued</dt><dd class="plain">' + esc(x.issued) + '</dd></div><div><dt>Valid till</dt><dd class="plain">' + long(x.validTill) + '</dd></div>' +
+      '<div><dt>Status</dt><dd class="plain">' + esc(x.status) + (x.usedOn ? ', ' + esc(x.usedOn) : '') + '</dd></div></dl>' +
+      (x.status === 'Active' ? '<div class="actions"><button class="btn danger" id="pc-x" type="button">Cancel pass</button><button class="btn ghost" id="pc-share" type="button">Share again</button></div>' : ''));
+    if (x.status !== 'Active') return;
+    $('pc-share').addEventListener('click', function () { showIssued(x.code, x.validTill, x.referredBy, x.guestName); });
+    $('pc-x').addEventListener('click', function () {
+      var b = this; if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to cancel'; return; }
+      busy(b, true, 'Cancelling…');
+      api('passcancel', { code: x.code }).then(function (res) {
+        if (res.ok) { closeSheet(); render(); toast('Pass ' + x.code + ' cancelled'); return; }
+        busy(b, false); if (res.error !== 'auth') toast(res.message || 'Could not cancel.', true);
+      });
+    });
+  }
+
   /* ---------- booking request form (open to everyone) ---------- */
   var G = { asked: false, clientId: '', cred: '', email: '', name: '', maxNights: 0 };
   var GKEY = 'aom-google';
@@ -1956,12 +2356,21 @@ html.no-sab{--sab:0px}
   function keptInfo() { try { return JSON.parse(localStorage.getItem(IKEY) || 'null'); } catch (e) { return null; } }      // asked once: versions, sign-in and the night limit
   function openRequestScreen() {
     $('r-in').min = today();
+    $('req-loading').hidden = true; $('req-signin').hidden = true; $('req-body').hidden = false; $('r-code-wrap').hidden = true;
+    var guest = !!PASS.code && !U.token;
+    $('req-who').hidden = false;
+    $('req-who-text').innerHTML = guest ? 'Guest pass <b>' + esc(PASS.code) + '</b>, referred by <b>' + esc(PASS.referredBy) + '</b>. It works for this one request.'
+      : 'Signed in as ' + esc((U.user && U.user.name) || '') + ' (' + esc((U.user && U.user.email) || '') + ')';
+    $('req-switch').hidden = true;
+    $('r-email-wrap').hidden = !guest;
+    Array.prototype.forEach.call(document.querySelectorAll('.opt-guest'), function (el) { el.hidden = !guest; });
+    var u = U.user;
+    if (!guest && u && !$('r-ref').value) {                  // the applicant's own particulars come from the registration
+      $('r-ref').value = u.name; $('r-desig').value = u.designation; $('r-myphone').value = u.mobile; $('r-lab').value = u.lab;
+      var ws = document.querySelector('input[name="r-status"][value="' + u.workStatus + '"]'); if (ws) ws.checked = true;
+    }
+    if (guest && PASS.guestName && !$('r-ref').value) $('r-ref').value = PASS.guestName;
     stayLine();
-    if (G.asked) { showRequestState(); return; }
-    G.asked = true;
-    var kept = keptInfo();
-    if (kept && kept.clientId) { G.clientId = kept.clientId; fetchGoogle(); }   // seen before: start Google's part at once
-    askMess(0);
   }
   /* Nothing of the form shows until the mess has answered and, when sign-in is on, Google's button is ready. */
   var slowTimer = 0;
@@ -2031,23 +2440,16 @@ html.no-sab{--sab:0px}
   function frontStep(n, state) { $('fl-' + n).className = state; }
   function startFront() { if (frontDone || frontBusy || !CONNECTED) return; frontBusy = true; frontLoad(0); }
   function frontLoad(tries) {
-    var kept = keptInfo(), google = kept && kept.clientId;
     $('front-loading').classList.remove('failed'); $('fl-fail').hidden = true; $('fl-title').textContent = 'Getting ready';
-    frontStep(1, 'on'); frontStep(2, google ? 'on' : '');
-    if (google) gsiScript().catch(function () {});           // seen before: start Google's part at once
+    $('fl-2').hidden = true; frontStep(1, 'on');
     clearTimeout(frontTimer); frontTimer = setTimeout(function () { $('fl-slow').hidden = false; }, 6000);
     getInfo().then(function (res) {
       if (frontDone) return;
-      var info = res.ok ? res : (google ? kept : null);
-      if (!info) {
+      if (!res.ok) {
         if (tries < 1) { setTimeout(function () { frontLoad(tries + 1); }, 1500); return; }
         frontStep(1, ''); frontFail('The mess booking system did not answer. Check the internet connection and try again.'); return;
       }
-      frontStep(1, 'done');
-      if (!info.clientId) { frontStep(2, 'done'); frontReady(); return; }   // sign-in switched off in the sheet
-      frontStep(2, 'on');
-      gsiScript().then(function () { frontStep(2, 'done'); frontReady(); },
-        function () { frontStep(2, ''); frontFail('Google sign-in could not load. Check the internet connection and try again.'); });
+      frontStep(1, 'done'); frontReady();
     });
   }
   function frontFail(why) {
@@ -2059,7 +2461,7 @@ html.no-sab{--sab:0px}
     if (frontDone) return; frontDone = true; frontBusy = false; clearTimeout(frontTimer);
     setTimeout(function () {
       $('front-loading').hidden = true;
-      if ($('login-form').hidden) { $('choose').hidden = false; $('choose').classList.add('appear'); }
+      if (PANELS.every(function (id) { return id === 'choose' || $(id).hidden; })) { $('choose').hidden = false; $('choose').classList.add('appear'); }
     }, CALM ? 0 : 350);                                         // let the last tick show
   }
   $('fl-retry').addEventListener('click', function () { frontBusy = true; frontLoad(1); });
@@ -2129,7 +2531,9 @@ html.no-sab{--sab:0px}
   });
   $('r-out').addEventListener('change', stayLine);
   $('req-back').addEventListener('click', function () {
-    history.pushState('', document.title, location.pathname + location.search); route();
+    if (U.token) { location.hash = 'me'; return; }
+    PASS = {}; try { sessionStorage.removeItem(PKEY); } catch (e) {}
+    history.pushState('', document.title, location.pathname + location.search); route(); panel('choose');
   });
   /* one set of particulars for each person other than the applicant */
   function peopleNeeded() {
@@ -2173,10 +2577,12 @@ html.no-sab{--sab:0px}
     };
     var others = sent.forFamily || sent.forGuests;
     if (!sent.referredBy) return need('r-ref', 'Enter the name of the applicant.');
-    if (!sent.designation) return need('r-desig', 'Enter your designation.');
+    var asGuest = !!PASS.code && !U.token;
+    if (asGuest) sent.email = $('r-email').value.trim();
+    if (!sent.designation && !asGuest) return need('r-desig', 'Enter your designation.');
     if (sent.refPhone.replace(/\D/g, '').length < 7) return need('r-myphone', 'Enter your mobile number.');
-    if (!sent.lab) return need('r-lab', 'Enter the name of your lab or establishment.');
-    if (!sent.workStatus) return need(document.querySelector('input[name="r-status"]'), 'Choose Working or Retired.');
+    if (!sent.lab && !asGuest) return need('r-lab', 'Enter the name of your lab or establishment.');
+    if (!sent.workStatus && !asGuest) return need(document.querySelector('input[name="r-status"]'), 'Choose Working or Retired.');
     if (!sent.purpose) return need(document.querySelector('input[name="r-purpose"]'), 'Choose the purpose of visit.');
     if (!(sent.rooms >= 1 && sent.rooms <= 20)) return need('r-rooms', 'Enter the number of rooms required.');
     if (!(sent.guests >= 1 && sent.guests <= 20)) return need('r-count', 'Enter the number of guests, from 1 to 20.');
@@ -2192,15 +2598,16 @@ html.no-sab{--sab:0px}
     if (!$('r-code-wrap').hidden && !$('r-code').value.trim()) return need('r-code', 'Enter the request code given to you by the mess.');
     err.textContent = '';
     var btn = $('r-send'); btn.disabled = true; btn.textContent = 'Sending…';
-    api('request', { code: $('r-code').value.trim(), credential: G.cred, request: Object.assign({ website: $('r-website').value }, sent) }).then(function (res) {
+    var body = Object.assign({ website: $('r-website').value }, sent);
+    (asGuest ? pub('passrequest', { pass: PASS.code, request: body }) : pub('myrequest', { utoken: U.token, request: body })).then(function (res) {
       btn.disabled = false; btn.textContent = 'Send request';
-      if (res.ok) { showDone(res.ref, sent, res.email || ''); return; }
-      if (res.error === 'signin') {
-        dropCredential(); showRequestState(); $('g-error').textContent = 'Your Google sign-in ran out. Sign in again; what you typed is kept.';
-        window.scrollTo(0, 0); return;
+      if (res.ok) {
+        if (asGuest) { PASS = { used: true }; try { sessionStorage.removeItem(PKEY); } catch (e) {} }
+        else useMe(res);
+        showDone(res.ref, sent, res.email || ''); return;
       }
-      if (res.error === 'code') { $('r-code-wrap').hidden = false; $('r-code').focus(); }
-      err.textContent = res.error === 'auth' ? 'Booking requests are not switched on yet. Please contact the mess.' : (res.message || 'Could not send the request.');
+      if (res.error === 'usignin') { userOut('Please sign in again. What you typed is lost, sorry.'); return; }
+      err.textContent = res.message || 'Could not send the request.';
     });
   });
   function showDone(ref, r, email) {
@@ -2212,7 +2619,8 @@ html.no-sab{--sab:0px}
       '<div><dt>Rooms</dt><dd class="plain">' + r.rooms + '</dd></div>' +
       '<div><dt>Check-in</dt><dd>' + long(r.checkIn) + '</dd></div>' +
       '<div><dt>Check-out</dt><dd>' + long(r.checkOut) + ' <span style="font-weight:400">(' + nightsText(nights(r.checkIn, r.checkOut)) + ')</span></dd></div></dl>' +
-      '<div class="actions" style="margin-top:18px"><button class="btn ghost" id="done-home" type="button">Back to start</button><button class="btn" id="done-more" type="button">Send another</button></div>';
+      (U.token ? '<div class="actions" style="margin-top:18px"><button class="btn ghost" id="done-home" type="button">Back to my page</button><button class="btn" id="done-more" type="button">Send another</button></div>'
+        : '<div class="actions single" style="margin-top:18px"><button class="btn" id="done-home" type="button">Done</button><button id="done-more" hidden></button></div>');
     $('req-form-wrap').hidden = true; $('req-done').hidden = false; window.scrollTo(0, 0);
     function reset() {                                    // the applicant's own particulars are kept for the next request
       ['r-rooms', 'r-in', 'r-out'].forEach(function (id) { $(id).value = ''; });
@@ -2232,6 +2640,8 @@ html.no-sab{--sab:0px}
   function updateBadge() {
     var n = S.requests.filter(function (r) { return r.status === 'Pending'; }).length, b = $('req-badge');
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
+    var w = (S.people || []).filter(function (u) { return u.status === 'Pending'; }).length, pb = $('ppl-badge');
+    pb.hidden = !w; pb.textContent = w > 99 ? '99+' : w;
   }
   function renderReq() {
     var items = S.requests.filter(function (r) { return r.status === S.rfilter; }).sort(function (a, b) {
@@ -2265,6 +2675,8 @@ html.no-sab{--sab:0px}
     }
     var html = '<div class="sheet-head"><h2>' + esc(r.names) + '</h2><button class="close" aria-label="Close">' + X + '</button></div><dl class="facts">' +
       '<div><dt>Applicant</dt><dd>' + esc(r.referredBy) + '</dd></div>' +
+      (r.account ? '<div><dt>Sent by</dt><dd class="plain">' + esc(r.account) + ' <span class="tag free" style="margin-left:6px">Registered</span></dd></div>' : '') +
+      (r.pass ? '<div><dt>Guest pass</dt><dd class="plain">' + esc(r.pass) + ', referred by <b>' + esc(r.passRef) + '</b></dd></div>' : '') +
       (r.designation ? '<div><dt>Designation</dt><dd class="plain">' + esc(r.designation) + '</dd></div>' : '') +
       (r.lab ? '<div><dt>Lab</dt><dd class="plain">' + esc(r.lab) + (r.workStatus ? ' (' + esc(r.workStatus) + ')' : '') + '</dd></div>' : '') +
       phoneRow('Mobile', r.refPhone) +
